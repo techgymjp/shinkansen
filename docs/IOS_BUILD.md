@@ -147,7 +147,7 @@ This is a 3D game where you drive a bullet train from Tokyo to Hakata. No login 
 | スクリーンショット | 「Dynamic Island 搭載 iPhone（中型ディスプレイ）」の欄に、`docs/store/ios/6.3inch/` の 2622 × 1206（横向き）を入れる。日本語版（ja-）と英語版（en-）各 4 枚。6.9 インチ（2868 × 1320）は受け付けられない |
 | ヘッダ・検索結果 | 「ヘッダと検索結果」タブに `docs/store/ios/appstore-header-3840x1646.png` と `appstore-search-3840x2560.png`（ヘッダを入れたら検索結果も入れる） |
 | プロモーション用テキスト・概要 | Google Play 用の文章（`docs/store/listing.md`、英語は `docs/store/listing-en.txt`）を流用 |
-| キーワード（日本語） | `新幹線,電車,鉄道,運転,シミュレーター,のぞみ,東海道,山陽,博多,レース` |
+| キーワード（日本語） | `新幹線,電車,鉄道,運転,シミュレーター,高速鉄道,博多,レース` |
 | キーワード（英語） | `bullet train,shinkansen,train,railway,driving,simulator,japan,racing,tokyo` |
 | サポート URL | https://techgym.jp/ |
 | プライバシーポリシー URL（アプリのプライバシー） | https://techgym.jp/privacy-policy/ |

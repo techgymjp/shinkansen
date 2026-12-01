@@ -21,13 +21,13 @@ App Store Connect の「iOSアプリ バージョン 1.0.0」と「App 情報」
 **プロモーションテキスト**（170 文字以内）
 
 ```
-ブレーキのない新幹線で東京から博多へ！のぞみを追い抜き、対向列車をかわして、本物の路線データで再現した1,069kmを最高時速603kmで駆け抜けろ。
+ブレーキのない新幹線で東京から博多へ！前の列車を追い抜き、対向列車をかわして、本物の路線データで再現した1,069kmを最高時速603kmで駆け抜けろ。
 ```
 
 **キーワード（カンマ区切り）**（100 文字以内）
 
 ```
-新幹線,電車,鉄道,運転,シミュレーター,のぞみ,東海道,山陽,富士山,レース,列車,運転士,3D,東京,博多,車窓
+新幹線,電車,鉄道,運転,シミュレーター,高速鉄道,富士山,レース,列車,運転士,3D,東京,博多,車窓,ドライブ
 ```
 
 **概要**（4000 文字以内）
@@ -35,11 +35,11 @@ App Store Connect の「iOSアプリ バージョン 1.0.0」と「App 情報」
 ```
 ブレーキのない新幹線で、東京から博多まで突っ走れ。
 
-最高時速 603km/h。前を走る 300km/h ののぞみに追いついたら、ポイントで隣の線路へ。
+最高時速 603km/h。前を走る 300km/h の列車に追いついたら、ポイントで隣の線路へ。
 でもそこは対向列車が向かってくる上り線。タイミングを外せば大爆発！
 何回爆発しても博多までは行けるけれど、そのたびに速度 0 からやり直し。
 
-■ 本物の東海道・山陽新幹線を走る
+■ 東京〜博多の本物のルートを走る
 ・線路の曲がり方と駅の位置は、国土交通省の「国土数値情報」の路線データから再現
 ・東京〜博多 1,069.1km（実キロ）、全 35 駅を実際の距離どおりに配置
 ・駅を通過するたびに駅名のテロップ
@@ -90,13 +90,13 @@ Brakeless bullet train race
 **Promotional Text**（170 文字以内）
 
 ```
-A bullet train with no brakes! Overtake the Nozomi, dodge oncoming trains and race 1,069 km from Tokyo to Hakata at up to 603 km/h on the real line.
+A bullet train with no brakes! Overtake the train ahead, dodge oncoming trains and race 1,069 km from Tokyo to Hakata at up to 603 km/h on the real line.
 ```
 
 **Keywords (comma separated)**（100 文字以内）
 
 ```
-shinkansen,bullet train,train,railway,simulator,driving,japan,tokyo,racing,nozomi,fuji,3d,driver
+shinkansen,bullet train,train,railway,simulator,driving,japan,tokyo,racing,fuji,3d,driver
 ```
 
 **Description**（4000 文字以内）
@@ -104,10 +104,10 @@ shinkansen,bullet train,train,railway,simulator,driving,japan,tokyo,racing,nozom
 ```
 A bullet train with no brakes. Tokyo to Hakata. How fast can you make it?
 
-Your top speed is 603 km/h. When you catch up with the 300 km/h Nozomi ahead, switch to the other track — but that's the up line, where oncoming trains are heading straight for you. Miss your timing and KABOOM!
+Your top speed is 603 km/h. When you catch up with the 300 km/h train ahead, switch to the other track — but that's the up line, where oncoming trains are heading straight for you. Miss your timing and KABOOM!
 You can crash as many times as you like and still reach Hakata, but every crash puts you back at 0 km/h.
 
-■ RIDE THE REAL TOKAIDO & SANYO SHINKANSEN
+■ RIDE THE REAL TOKYO–HAKATA ROUTE
 • Track curves and station locations recreated from official Japanese government railway data
 • 1,069.1 km from Tokyo to Hakata, with all 35 stations at their real distances
 • A station name banner every time you blast through a station

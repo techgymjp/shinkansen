@@ -16,7 +16,7 @@ function canvasTex(key, w, h, draw, opts = {}) {
 }
 export { canvasTex };
 
-// ---------- 新幹線 (N700系風) ----------
+// ---------- 新幹線 (架空の高速車両) ----------
 export const CAR_LEN = 25;
 export const NOSE_LEN = 10.5;
 const CAR_W = 3.38;

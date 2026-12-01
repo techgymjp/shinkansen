@@ -16,7 +16,7 @@ Play Console の「ストアの掲載情報」に貼り付けて使います。�
 スクリーンショットは次の順番で並べるのがおすすめです。
 
 1. `1-fuji` 右の窓から富士山（車掌放送「右手に富士山が見えます」）
-2. `2-overtake` 木曽川のトラス橋で、上り線からのぞみを追い抜く
+2. `2-overtake` 木曽川のトラス橋で、上り線から前を走る列車を追い抜く
 3. `3-station` 名古屋駅を 590km/h で通過（駅名テロップ）
 4. `4-kyoto` 左の窓から京都の街並みと東寺の五重塔
 5. `5-himeji` 右の窓から姫路城
@@ -35,7 +35,7 @@ Play Console の「ストアの掲載情報」に貼り付けて使います。�
 **簡単な説明**（80 文字以内）
 
 ```
-東京→博多1,069kmを最高時速603kmで爆走！ポイントで線路を切り替え、のぞみを追い抜け
+東京→博多1,069kmを最高時速603kmで爆走！ポイントで線路を切り替え、前の列車を追い抜け
 ```
 
 **詳しい説明**
@@ -43,11 +43,11 @@ Play Console の「ストアの掲載情報」に貼り付けて使います。�
 ```
 ブレーキのない新幹線で、東京から博多まで突っ走れ。
 
-最高時速 603km/h。前を走る 300km/h ののぞみに追いついたら、ポイントで隣の線路へ。
+最高時速 603km/h。前を走る 300km/h の列車に追いついたら、ポイントで隣の線路へ。
 でもそこは対向列車が向かってくる上り線。タイミングを外せば大爆発！
 何回爆発しても博多までは行けるけれど、そのたびに速度 0 からやり直し。
 
-■ 本物の東海道・山陽新幹線を走る
+■ 東京〜博多の本物のルートを走る
 ・線路の曲がり方と駅の位置は、国土交通省の「国土数値情報」の路線データから再現
 ・東京〜博多 1,069.1km（実キロ）、全 35 駅を実際の距離どおりに配置
 ・駅を通過するたびに駅名のテロップ
@@ -100,10 +100,10 @@ Race a brakeless bullet train 1,069 km from Tokyo to Hakata at up to 603 km/h!
 ```
 A bullet train with no brakes. Tokyo to Hakata. How fast can you make it?
 
-Your top speed is 603 km/h. When you catch up with the 300 km/h Nozomi ahead, switch to the other track — but that's the up line, where oncoming trains are heading straight for you. Miss your timing and KABOOM!
+Your top speed is 603 km/h. When you catch up with the 300 km/h train ahead, switch to the other track — but that's the up line, where oncoming trains are heading straight for you. Miss your timing and KABOOM!
 You can crash as many times as you like and still reach Hakata, but every crash puts you back at 0 km/h.
 
-■ RIDE THE REAL TOKAIDO & SANYO SHINKANSEN
+■ RIDE THE REAL TOKYO–HAKATA ROUTE
 • Track curves and station locations recreated from official Japanese government railway data
 • 1,069.1 km from Tokyo to Hakata, with all 35 stations at their real distances
 • A station name banner every time you blast through a station

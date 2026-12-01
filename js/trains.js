@@ -1,4 +1,4 @@
-// 先行のぞみ・対向のぞみ・渡り線(ポイント)の管理と衝突判定
+// 先行列車・対向列車・渡り線(ポイント)の管理と衝突判定
 import * as THREE from '../vendor/three.module.min.js';
 import { sample, trackHeight, TOTAL_KM, STATIONS, rng } from './route.js';
 import { makeTrain, CAR_LEN, glowTex, canvasTex } from './models.js';
@@ -170,7 +170,7 @@ export class Traffic {
   // 自列車の状態 (P) を登録する。対向列車の運行管理に使う
   setPlayer(p) { this.player = p; }
 
-  // 前方ののぞみを追い抜くとき上り線を使う時間帯 [開始秒, 終了秒] を見積もる (速度 v km/h 一定と仮定)
+  // 前方の先行列車を追い抜くとき上り線を使う時間帯 [開始秒, 終了秒] を見積もる (速度 v km/h 一定と仮定)
   _passWindows(km, v, insertReturn) {
     const vs = v / 3600, vr = (v - NOZOMI_KMH) / 3600;
     if (vr <= 0) return [];

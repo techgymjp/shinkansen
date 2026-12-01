@@ -341,7 +341,7 @@ function togglePause() {
 }
 
 // 移った先で避けられない衝突になる切り替えは受け付けない
-// (指令所は、のぞみの最後尾に近づいてから移る前提で対向列車を出しているため、早めに移ると間に合わないことがある)
+// (指令所は、先行列車の最後尾に近づいてから移る前提で対向列車を出しているため、早めに移ると間に合わないことがある)
 const SAFE_AFTER_CROSS = 1.5; // 移り終えてから対向列車とすれ違うまでに必要な距離 (km)
 function laneBlocked(c, toSign) {
   const vs = Math.max(P.v, 1) / 3600; // km/s
@@ -449,7 +449,7 @@ function drawSpeedo(v, accel) {
     g.stroke();
     if (big) g.fillText(String(x), cx + Math.cos(a) * (R - 60), cy + Math.sin(a) * (R - 60));
   }
-  // のぞみ 300km/h マーク
+  // 先行列車 300km/h マーク
   const an = ang(300);
   g.fillStyle = '#7fe0ff';
   g.beginPath(); g.arc(cx + Math.cos(an) * (R + 4), cy + Math.sin(an) * (R + 4), 5, 0, Math.PI * 2); g.fill();

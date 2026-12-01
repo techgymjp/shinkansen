@@ -7,18 +7,18 @@ Runaway Shinkansen
 Brakeless bullet train race
 
 [Promotional Text] (max 170)
-A bullet train with no brakes! Overtake the Nozomi, dodge oncoming trains and race 1,069 km from Tokyo to Hakata at up to 603 km/h on the real line.
+A bullet train with no brakes! Overtake the train ahead, dodge oncoming trains and race 1,069 km from Tokyo to Hakata at up to 603 km/h on the real line.
 
 [Keywords (comma separated)] (max 100)
-shinkansen,bullet train,train,railway,simulator,driving,japan,tokyo,racing,nozomi,fuji,3d,driver
+shinkansen,bullet train,train,railway,simulator,driving,japan,tokyo,racing,fuji,3d,driver
 
 [Description] (max 4000)
 A bullet train with no brakes. Tokyo to Hakata. How fast can you make it?
 
-Your top speed is 603 km/h. When you catch up with the 300 km/h Nozomi ahead, switch to the other track — but that's the up line, where oncoming trains are heading straight for you. Miss your timing and KABOOM!
+Your top speed is 603 km/h. When you catch up with the 300 km/h train ahead, switch to the other track — but that's the up line, where oncoming trains are heading straight for you. Miss your timing and KABOOM!
 You can crash as many times as you like and still reach Hakata, but every crash puts you back at 0 km/h.
 
-■ RIDE THE REAL TOKAIDO & SANYO SHINKANSEN
+■ RIDE THE REAL TOKYO–HAKATA ROUTE
 • Track curves and station locations recreated from official Japanese government railway data
 • 1,069.1 km from Tokyo to Hakata, with all 35 stations at their real distances
 • A station name banner every time you blast through a station
