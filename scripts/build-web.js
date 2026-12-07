@@ -20,7 +20,12 @@ if (appBuild) {
     /[ \t]*\/\/ web-only:start[\s\S]*?\/\/ web-only:end[ \t]*\n?/g,
     /[ \t]*\/\* web-only:start \*\/[\s\S]*?\/\* web-only:end \*\/[ \t]*\n?/g,
   ];
-  const FORBIDDEN = ['play.google.com', 'web-only', '__dbg', 'location.search', 'twitter.com', 'line.me', 'facebook.com'];
+  // APP_PLATFORM=ios / android のときは、もう一方の OS だけで使う部分 (広告ユニット ID など) も取り除く
+  const platform = process.env.APP_PLATFORM;
+  const other = platform === 'ios' ? 'android' : platform === 'android' ? 'ios' : null;
+  if (other) MARKS.push(new RegExp(`[ \\t]*\\/\\/ ${other}-only:start[\\s\\S]*?\\/\\/ ${other}-only:end[ \\t]*\\n?`, 'g'));
+  const FORBIDDEN = ['play.google.com', 'web-only', '__dbg', 'location.search', 'twitter.com', 'line.me', 'facebook.com', 'fonts.googleapis.com'];
+  if (other) FORBIDDEN.push(`${other}-only`);
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(dir, e.name))) : [path.join(dir, e.name)]);
   for (const file of walk(out).filter((f) => /\.(html|js|css)$/.test(f))) {
@@ -42,4 +47,4 @@ const version = process.env.VERSION_CODE
   ? `v${process.env.VERSION_NAME || require('../package.json').version} (build ${process.env.VERSION_CODE})`
   : 'dev';
 fs.writeFileSync(path.join(out, 'js', 'build-info.js'), `// ビルド時に生成\nwindow.APP_VERSION = '${version}';\n`);
-console.log(`built web assets into www/ (${appBuild ? 'app' : 'web'}, ads: ${mode}, version: ${version})`);
+console.log(`built web assets into www/ (${appBuild ? `app${process.env.APP_PLATFORM ? ':' + process.env.APP_PLATFORM : ''}` : 'web'}, ads: ${mode}, version: ${version})`);

@@ -6,10 +6,12 @@
   "scripts": {
     "build": "node scripts/build-web.js",
     "build:app": "APP_BUILD=1 node scripts/build-web.js",
-    "android:sync": "npm run build:app && npx cap sync android",
+    "build:android": "APP_BUILD=1 APP_PLATFORM=android node scripts/build-web.js",
+    "build:ios": "APP_BUILD=1 APP_PLATFORM=ios node scripts/build-web.js",
+    "android:sync": "npm run build:android && npx cap sync android",
     "android:open": "npx cap open android",
-    "ios:sync": "npm run build:app && npx cap sync ios",
-    "ios:release": "ADMOB_MODE=production npm run build:app && npx cap sync ios",
+    "ios:sync": "npm run build:ios && npx cap sync ios",
+    "ios:release": "ADMOB_MODE=production npm run build:ios && npx cap sync ios",
     "ios:open": "npx cap open ios"
   },
   "dependencies": {

@@ -2,6 +2,7 @@
 // 構成は JET STRIKE と同じ: 起動時に同意確認 (UMP)、広告は先読みし、失敗したら少し待って再挑戦する
 // AdMob では Android と iOS を別のアプリとして登録しているので、広告ユニットも OS ごとに分かれている
 const UNITS = {
+  // android-only:start
   android: {
     // Google 公式のテスト用広告ユニット
     test: {
@@ -15,6 +16,8 @@ const UNITS = {
       rewarded: 'ca-app-pub-6411535997477460/8944934649',
     },
   },
+  // android-only:end
+  // ios-only:start
   ios: {
     test: {
       banner: 'ca-app-pub-3940256099942544/2934735716',
@@ -27,6 +30,7 @@ const UNITS = {
       rewarded: 'ca-app-pub-6411535997477460/9993261195',
     },
   },
+  // ios-only:end
 };
 const RETRY_MS = 20000; // 読み込みに失敗したら少し待って再挑戦する
 
@@ -97,12 +101,14 @@ async function init() {
   }
   // iOS では、広告用の ID を使ってよいか (App Tracking Transparency) を利用者に確認する。
   // 同意確認のあとに一度だけ出る。断られても広告は出せる (パーソナライズされないだけ)
+  // ios-only:start
   if (platform === 'ios') {
     try {
       const { status } = await AdMob.trackingAuthorizationStatus();
       if (status === 'notDetermined') await AdMob.requestTrackingAuthorization();
     } catch (e) { /* 確認できなくても続ける */ }
   }
+  // ios-only:end
   let rewarded = false;
   AdMob.addListener('interstitialAdDismissed', () => finish('inter'));
   AdMob.addListener('interstitialAdFailedToShow', () => finish('inter'));
