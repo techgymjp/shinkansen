@@ -305,3 +305,68 @@ html[lang="en"] h1 { font-size: clamp(32px, 6.2vw, 72px); letter-spacing: 0.03em
 .touchmode #viewtabs kbd { display: none; }
 /* 大爆発の演出中は計器盤とボタンを隠して、爆発と文字を見せる */
 .crashing #dash, .crashing #touch, .crashing #minimap { visibility: hidden; }
+
+/* ---------- スクロールバー: ブラウザ標準ではなく、ゲームの色に合わせる ---------- */
+* { scrollbar-width: thin; scrollbar-color: #3a6fd8 rgba(255, 255, 255, 0.06); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #2a6be0, var(--blue)); border-radius: 4px; }
+
+/* ---------- 出発駅・到着駅・速度の選択 (ブラウザ標準のリストを使わない) ---------- */
+.form select.nsel { display: none; }
+.pick { font-family: var(--font); font-size: 15px; padding: 6px 30px 6px 12px; margin-left: 4px; border-radius: 8px; border: 1px solid #4a5666; background: #141c26 linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0)); color: #fff; position: relative; min-width: 120px; text-align: left; }
+.pick::after { content: '▼'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #7fb0ff; }
+.pick:hover, .pick:focus-visible { border-color: #7fb0ff; outline: none; }
+.form input[type="checkbox"] { accent-color: var(--blue2); width: 16px; height: 16px; }
+.overlay { z-index: 20; background: rgba(0, 0, 0, 0.6); }
+.t-inner.small.wide { max-width: 680px; }
+#picker h2, #controls h2, #tutorial h2 { margin: 0 0 10px; font-size: 20px; }
+.plist { display: flex; flex-direction: column; gap: 4px; max-height: min(60vh, 460px); overflow-y: auto; padding-right: 4px; }
+.t-inner.small .plist button { display: block; margin: 0; width: 100%; text-align: left; font-family: var(--font); font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.04); color: #dbe3ee; }
+.t-inner.small .plist button:hover, .t-inner.small .plist button:focus-visible { border-color: #7fb0ff; outline: none; background: rgba(29, 95, 209, 0.25); }
+.t-inner.small .plist button.on { background: var(--blue2); color: #fff; font-weight: 700; }
+#controls .howto { margin: 0 0 6px; max-height: min(62vh, 420px); overflow-y: auto; }
+.ctlbtn { margin-left: 8px; }
+
+/* ---------- はじめての運転 ---------- */
+.tut { list-style: none; margin: 0 0 4px; padding: 0; text-align: left; }
+.tut li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.6; padding: 7px 0; border-bottom: 1px solid #2a3340; color: #dbe3ee; }
+.tut-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--blue2); color: #fff; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; margin-top: 1px; }
+.tut .tc { display: none; }
+.touchmode .tut .tc { display: inline; }
+.touchmode .tut .kb { display: none; }
+#tutorial .t-inner { max-height: 100%; overflow-y: auto; }
+
+/* ---------- タイトル画面を 1 画面に収める ---------- */
+.credit { margin-top: 10px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  h1 { font-size: 40px; }
+  html[lang="en"] h1 { font-size: 30px; }
+  .tag { margin: 0 0 8px; }
+  .form { margin-bottom: 6px; }
+  .pick { font-size: 13px; padding: 4px 26px 4px 10px; min-width: 100px; }
+  .langsel { margin-bottom: 8px; }
+  #loading { margin-top: 4px; min-height: 0; }
+  .best { margin-top: 2px; font-size: 12px; min-height: 0; }
+  .credit { margin-top: 6px; }
+  .legal { margin-top: 2px; }
+  .tut li { font-size: 13px; line-height: 1.45; padding: 4px 0; }
+  #picker h2, #controls h2, #tutorial h2 { font-size: 16px; margin-bottom: 6px; }
+  .t-inner.small .plist button { font-size: 13px; padding: 6px 10px; }
+  .plist { max-height: calc(100vh - 140px); }
+  #controls .howto { max-height: calc(100vh - 130px); }
+  /* 運転中: 計器盤を左右に分けて、線路の前方を空ける */
+  #dash { display: contents; }
+  #lanebox, #pointbox { position: absolute; bottom: 94px; margin: 0; transform: scale(0.55); transform-origin: 0 100%; }
+  #lanebox { left: 8px; }
+  #pointbox { left: 78px; }
+  #meter { position: absolute; right: 6px; bottom: 112px; transform: scale(0.5); transform-origin: 100% 100%; }
+  body:not(.touchmode) #lanebox, body:not(.touchmode) #pointbox { bottom: 8px; }
+  body:not(.touchmode) #meter { bottom: 4px; }
+}
+
+/* ---------- 縦長のタブレット: 駅のテロップを地図の下に出し、計器盤をボタンの上に上げる ---------- */
+@media (orientation: portrait) and (min-width: 761px) {
+  #telop { top: 29%; }
+  .touchmode #dash { bottom: 128px; }
+}

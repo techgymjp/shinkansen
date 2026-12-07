@@ -130,31 +130,13 @@
         </select></label>
         <label class="chk"><input type="checkbox" id="chk-voice" checked> <span data-i18n="title.voice">車内放送（音声合成）</span></label>
       </div>
-      <p class="langsel"><button class="langbtn" type="button" data-lang="ja">日本語</button><button class="langbtn" type="button" data-lang="en">English</button></p>
+      <p class="langsel"><button class="langbtn" type="button" data-lang="ja">日本語</button><button class="langbtn" type="button" data-lang="en">English</button><button class="langbtn ctlbtn" id="btn-controls" type="button" data-i18n="title.controls">操作説明</button></p>
       <div class="starts">
         <button id="btn-start" class="big" data-i18n="title.start">出発進行!</button>
         <button id="btn-continue" class="big alt" hidden><span data-i18n="title.continue">続きから</span><small id="continue-info"></small></button>
       </div>
       <div id="loading"></div>
       <div class="best" id="best"></div>
-      <div class="howto">
-        <h2 data-i18n="title.howto">操作</h2>
-        <ul class="tc">
-          <li data-i18n-html="howto.tc1"></li>
-          <li data-i18n-html="howto.tc2"></li>
-          <li data-i18n-html="howto.rule"></li>
-          <li data-i18n-html="howto.tc4"></li>
-        </ul>
-        <!-- web-only -->
-        <ul class="kb">
-          <li data-i18n-html="howto.kb1"></li>
-          <li data-i18n-html="howto.kb2"></li>
-          <li data-i18n-html="howto.kb3"></li>
-          <li data-i18n-html="howto.rule"></li>
-          <li data-i18n-html="howto.kb5"></li>
-        </ul>
-        <!-- /web-only -->
-      </div>
       <!-- web-only -->
       <p class="store-link" id="store-link"><a href="https://play.google.com/store/apps/details?id=jp.techgym.shinkansen&amp;hl=ja" target="_blank" rel="noopener" data-i18n-href="url.play"><span data-i18n="store.android">Android アプリ版（Google Play）</span></a></p>
       <!-- /web-only -->
@@ -173,7 +155,56 @@
       <button id="btn-resume" class="big" data-i18n="pause.resume">再開</button>
       <button id="btn-save" data-i18n="pause.save">セーブして中断</button>
       <button id="btn-quit" data-i18n="pause.quit">セーブせずタイトルへ</button>
+      <button id="btn-pcontrols" data-i18n="title.controls">操作説明</button>
       <p class="note" data-i18n="pause.note">セーブは1つだけです。続きから再開すると消えます。</p>
+    </div>
+  </section>
+
+  <!-- 操作説明 (タイトルと一時停止メニューから開く) -->
+  <section id="controls" class="screen overlay" hidden>
+    <div class="t-inner small wide">
+        <div class="howto">
+          <h2 data-i18n="title.howto">操作</h2>
+          <ul class="tc">
+            <li data-i18n-html="howto.tc1"></li>
+            <li data-i18n-html="howto.tc2"></li>
+            <li data-i18n-html="howto.rule"></li>
+            <li data-i18n-html="howto.tc4"></li>
+          </ul>
+          <!-- web-only -->
+          <ul class="kb">
+            <li data-i18n-html="howto.kb1"></li>
+            <li data-i18n-html="howto.kb2"></li>
+            <li data-i18n-html="howto.kb3"></li>
+            <li data-i18n-html="howto.rule"></li>
+            <li data-i18n-html="howto.kb5"></li>
+          </ul>
+          <!-- /web-only -->
+        </div>
+      <button id="btn-ctl-close" class="big" data-i18n="ctl.close">閉じる</button>
+    </div>
+  </section>
+
+  <!-- はじめての運転 (初回だけ、カウントダウンの前に出す) -->
+  <section id="tutorial" class="screen overlay" hidden>
+    <div class="t-inner small wide">
+      <h2 data-i18n="tut.title">はじめての運転</h2>
+      <ol class="tut">
+        <li><span class="tut-n">1</span><span class="tc" data-i18n-html="tut.1tc"></span><!-- web-only --><span class="kb" data-i18n-html="tut.1kb"></span><!-- /web-only --></li>
+        <li><span class="tut-n">2</span><span class="tc" data-i18n-html="tut.2tc"></span><!-- web-only --><span class="kb" data-i18n-html="tut.2kb"></span><!-- /web-only --></li>
+        <li><span class="tut-n">3</span><span data-i18n-html="tut.3"></span></li>
+        <li><span class="tut-n">4</span><span data-i18n-html="tut.4"></span></li>
+      </ol>
+      <button id="btn-tut-ok" class="big" data-i18n="tut.ok">OK、出発!</button>
+    </div>
+  </section>
+
+  <!-- 出発駅・到着駅・速度の選択 (ブラウザ標準のリストの代わり) -->
+  <section id="picker" class="screen overlay" hidden>
+    <div class="t-inner small">
+      <h2 id="picker-title"></h2>
+      <div class="plist" id="picker-list"></div>
+      <button id="btn-picker-close" data-i18n="ctl.close">閉じる</button>
     </div>
   </section>
 

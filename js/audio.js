@@ -65,6 +65,89 @@ export class Sound {
     this.tunnel = 0;
   }
 
+  // ---------------- BGM (運転中だけ流す。音量は全体の消音に従う) ----------------
+  // 4 小節 (Am - F - C - G) をくり返す、走行音の邪魔にならない程度の軽い曲
+  bgmStart() {
+    if (!this.ctx || this.bgmTimer) return;
+    const ctx = this.ctx;
+    if (!this.bgmGain) {
+      this.bgmGain = ctx.createGain();
+      this.bgmGain.gain.value = 0;
+      this.bgmGain.connect(this.master);
+    }
+    this.bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+    this.bgmGain.gain.setTargetAtTime(0.5, ctx.currentTime, 0.6);
+    this.bgmStep = 0;
+    this.bgmNext = ctx.currentTime + 0.1;
+    this.bgmTimer = setInterval(() => this._bgmSchedule(), 50);
+  }
+  bgmStop() {
+    if (!this.bgmTimer) return;
+    clearInterval(this.bgmTimer);
+    this.bgmTimer = null;
+    this.bgmGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
+  }
+  _bgmSchedule() {
+    const ctx = this.ctx;
+    if (ctx.state !== 'running') { this.bgmNext = ctx.currentTime + 0.1; return; }
+    const step = 60 / 150 / 4; // 16 分音符 (テンポ 150)
+    if (this.bgmNext < ctx.currentTime) this.bgmNext = ctx.currentTime + 0.05;
+    while (this.bgmNext < ctx.currentTime + 0.3) {
+      this._bgmTick(this.bgmStep, this.bgmNext);
+      this.bgmNext += step;
+      this.bgmStep = (this.bgmStep + 1) % 64;
+    }
+  }
+  _bgmTick(i, t) {
+    const CHORDS = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]]; // [ベース, 和音]
+    const [root, ...tones] = CHORDS[Math.floor(i / 16)];
+    const b = i % 16;
+    if (b % 2 === 0) this._bgmNote('triangle', root + (b % 4 === 2 ? 12 : 0), t, 0.16, 0.18);
+    const arp = [0, 1, 2, 1][b % 4] + (b >= 8 ? 1 : 0);
+    this._bgmNote('square', tones[arp % 3] + 12 * (arp > 2 ? 2 : 1), t, 0.1, 0.035);
+    if (b === 0 || b === 8) this._bgmKick(t);
+    if (b % 4 === 2) this._bgmHat(t);
+  }
+  _bgmNote(type, midi, t, dur, gain) {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.bgmGain);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  _bgmKick(t) {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(120, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(this.bgmGain);
+    o.start(t);
+    o.stop(t + 0.18);
+  }
+  _bgmHat(t) {
+    const ctx = this.ctx;
+    const s = ctx.createBufferSource();
+    s.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 7000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    s.connect(f).connect(g).connect(this.bgmGain);
+    s.start(t, Math.random());
+    s.stop(t + 0.05);
+  }
+
   // 別アプリへの切り替えや広告の表示中は音を止める
   suspend() {
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();

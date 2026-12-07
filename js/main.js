@@ -166,9 +166,74 @@ $('btn-resume').addEventListener('click', togglePause);
 $('btn-pause').addEventListener('click', togglePause);
 $('btn-mute').addEventListener('click', toggleMute);
 
+// ---------------- 操作説明・はじめての運転・選択リスト ----------------
+const TUTORIAL_KEY = 'bousou2:tutorial';
+function tutorialSeen() {
+  try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch { return false; }
+}
+function closeTutorial() {
+  $('tutorial').hidden = true;
+  try { localStorage.setItem(TUTORIAL_KEY, '1'); } catch {}
+}
+$('btn-tut-ok').addEventListener('click', closeTutorial);
+function closeOverlays() {
+  $('controls').hidden = true;
+  $('picker').hidden = true;
+}
+$('btn-controls').addEventListener('click', () => { $('controls').hidden = false; });
+$('btn-pcontrols').addEventListener('click', () => { $('controls').hidden = false; });
+$('btn-ctl-close').addEventListener('click', closeOverlays);
+$('btn-picker-close').addEventListener('click', closeOverlays);
+for (const id of ['controls', 'picker']) $(id).addEventListener('click', (e) => { if (e.target === $(id)) closeOverlays(); });
+
+// 出発駅・到着駅・速度は、ブラウザ標準のリストの代わりにゲームの画面で選ぶ
+// (select は値の入れ物として残し、見た目はボタンとリストにする)
+const pickers = [];
+document.querySelectorAll('#title .form select').forEach((sel) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pick';
+  sel.after(btn);
+  sel.classList.add('nsel');
+  const title = sel.closest('label').querySelector('span');
+  btn.addEventListener('click', () => {
+    const list = $('picker-list');
+    list.innerHTML = '';
+    $('picker-title').textContent = title.textContent;
+    for (const o of sel.options) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.textContent = o.text;
+      if (o.value === sel.value) item.className = 'on';
+      item.addEventListener('click', () => {
+        sel.value = o.value;
+        sel.dispatchEvent(new Event('change'));
+        closeOverlays();
+        syncPickers();
+        btn.focus();
+      });
+      list.append(item);
+    }
+    $('picker').hidden = false;
+    const on = list.querySelector('.on');
+    if (on) { on.scrollIntoView({ block: 'center' }); on.focus(); }
+  });
+  pickers.push([sel, btn]);
+});
+function syncPickers() {
+  for (const [sel, btn] of pickers) {
+    const o = sel.options[sel.selectedIndex];
+    const text = o ? o.text : '';
+    if (btn.textContent !== text) btn.textContent = text;
+  }
+}
+syncPickers();
+setInterval(syncPickers, 300); // 言語の切り替えや「続きから」で中身が変わったとき
+
 function toTitle() {
   state = 'title';
-  for (const id of ['result', 'pause', 'crash', 'countdown']) $(id).hidden = true;
+  sound.bgmStop();
+  for (const id of ['result', 'pause', 'crash', 'countdown', 'controls', 'tutorial', 'picker']) $(id).hidden = true;
   $('hud').hidden = true;
   $('touch').hidden = true;
   $('title').hidden = false;
@@ -262,6 +327,15 @@ function startGame(resume) {
 // ---------------- 入力 ----------------
 const keys = new Set();
 window.addEventListener('keydown', (e) => {
+  // 説明や選択の画面が開いているときは、閉じる操作だけ受け付ける
+  if (!$('tutorial').hidden) {
+    if (['Enter', 'Space', 'Escape'].includes(e.code)) { closeTutorial(); e.preventDefault(); }
+    return;
+  }
+  if (!$('picker').hidden || !$('controls').hidden) {
+    if (e.code === 'Escape') { closeOverlays(); e.preventDefault(); }
+    return;
+  }
   if (e.repeat && !['ArrowUp', 'KeyW', 'Space'].includes(e.code)) return;
   keys.add(e.code);
   switch (e.code) {
@@ -274,7 +348,7 @@ window.addEventListener('keydown', (e) => {
     case 'KeyH': sound.horn(); break;
     case 'KeyM': toggleMute(); break;
     case 'KeyP': case 'Escape': togglePause(); break;
-    case 'Enter': if (state === 'title') startGame(); break;
+    case 'Enter': if (state === 'title' && !(document.activeElement && document.activeElement.closest('button'))) startGame(); break;
   }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
@@ -336,8 +410,8 @@ function toggleMute() {
 }
 let pausedFrom = null;
 function togglePause() {
-  if (state === 'pause') { state = pausedFrom; $('pause').hidden = true; }
-  else if (['run', 'countdown', 'crash'].includes(state)) { pausedFrom = state; state = 'pause'; $('pause').hidden = false; sound.update(0, false, 0); }
+  if (state === 'pause') { state = pausedFrom; $('pause').hidden = true; $('controls').hidden = true; if (state !== 'countdown') sound.bgmStart(); }
+  else if (['run', 'countdown', 'crash'].includes(state)) { pausedFrom = state; state = 'pause'; $('pause').hidden = false; sound.update(0, false, 0); sound.bgmStop(); }
 }
 
 // 移った先で避けられない衝突になる切り替えは受け付けない
@@ -771,6 +845,7 @@ function respawn(speed = 0) {
 
 function finish() {
   state = 'finish';
+  sound.bgmStop();
   clearSave();
   P.km = course.goalKm;
   const st = STATIONS[course.to];
@@ -940,6 +1015,7 @@ function frame(now) {
       countT = 3.6;
       $('hud').hidden = false;
       $('touch').hidden = !isTouch;
+      if (!resumed && !tutorialSeen()) $('tutorial').hidden = false;
       const st = STATIONS[course.from];
       if (resumed) {
         const near = STATIONS.reduce((a, b) => (Math.abs(b.km - P.km) < Math.abs(a.km - P.km) ? b : a));
@@ -958,10 +1034,11 @@ function frame(now) {
 
   const simDt = dt * timeScale;
   if (state === 'countdown') {
+    if (!$('tutorial').hidden) countT = Math.max(countT, 3.6); // 説明を読み終えるまで出発しない
     countT -= dt;
     const n = Math.ceil(countT - 0.6);
     $('countdown').textContent = $('countdown').textContent === t('cd.restart') && countT > 0.6 ? t('cd.restart') : n > 0 ? String(n) : t('cd.depart');
-    if (countT <= 0) { $('countdown').hidden = true; state = 'run'; }
+    if (countT <= 0) { $('countdown').hidden = true; state = 'run'; sound.bgmStart(); }
     traffic.update(simDt, P.km);
   } else if (state === 'run') {
     autosaveT += dt;
