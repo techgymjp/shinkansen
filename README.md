@@ -46,7 +46,8 @@ JET STRIKE（techgymjp/jet-fighter）と同じ構成で、Capacitor を使って
   - リワード: 大爆発したあと「広告を見て 300km/h から再出発」（1 回の運転で 1 回、10 秒で自動的に速度 0 から再出発）。大爆発の回数とペナルティは変わりません
   - 起動時に Google の同意確認（UMP）。EU など必要な地域ではタイトルに「広告の設定」を表示
 - タイトル画面にビルド番号とプライバシーポリシーへのリンク
-- 日本語と英語に対応（端末の言語が日本語なら日本語、それ以外は英語。タイトル画面で切り替え可能）。英語の端末ではアプリ名も「Runaway Shinkansen」
+- 15 言語に対応（日本語・英語・スペイン語・ポルトガル語・ドイツ語・フランス語・イタリア語・韓国語・繁体字中国語・インドネシア語・ロシア語・ベトナム語・トルコ語・タイ語・アラビア語）。端末の言語で自動で選び、タイトル画面の 🌐 ボタンで切り替えられる。Web 版は `?lang=de` のように URL でも選べる。アラビア語は右から左に表示
+- 文言は `js/lang/<言語>.js`。アプリ名は `android/app/src/main/res/values-<言語>/strings.xml`
 
 ### ビルド
 
@@ -84,7 +85,7 @@ npm run android:open
 Android 版と同じ Capacitor のプロジェクトに `ios/` を足して作っています（JET STRIKE と同じ構成）。Bundle ID は `jp.techgym.shinkansen` です。
 
 - iPhone 専用（iPad では iPhone 用の画面で動く）。縦画面・横画面のどちらでも遊べる
-- 英語の端末ではアプリ名が「Runaway Shinkansen」
+- 英語の端末ではアプリ名が「Runaway Shinkansen」（ゲームの中は Android 版と同じく 15 言語）
 - 広告は Android と同じ出し方。起動時に Google の同意確認のあと、App Tracking Transparency の確認を出す
 - AdMob の iOS 用 ID：`ios/App/App/Info.plist` の `GADApplicationIdentifier`（アプリ ID）と `js/ads.js` の `UNITS.ios.production`（広告ユニット ID）
 - GitHub Actions（`.github/workflows/ios.yml`）で、push のたびに署名なしでビルドできるかを確認する
@@ -123,7 +124,8 @@ tools/              線路データ生成スクリプトと名所の座標
 vendor/             three.js r160 (MIT License)
 fonts/              数字用フォント DotGothic16 (SIL Open Font License)
 js/native.js        Android / iOS アプリのネイティブ機能 (戻るボタン・共有)
-js/i18n.js          日本語 / 英語の表示文言と、名所・川・トンネルの英語名
+js/i18n.js          表示言語の切り替えと、名所・川・トンネルの各言語での名前
+js/lang/            15 言語の表示文言 (ja.js, en.js, es.js …)
 js/ads.js           AdMob 広告 (Android / iOS アプリのみ)
 scripts/build-web.js  www/ へのコピーと ads-config.js / build-info.js の生成
 android/            Capacitor の Android プロジェクト
