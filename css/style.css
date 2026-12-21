@@ -385,3 +385,4 @@ html[dir="rtl"] .ctlbtn { margin-left: 0; margin-right: 8px; }
 html[lang="ar"] *, html[lang="th"] * { letter-spacing: 0 !important; }
 html[lang="ar"] h1, html[lang="th"] h1, html[lang="ko"] h1 { font-style: normal; }
 #t-accel { padding: 4px; line-height: 1.15; overflow-wrap: anywhere; }
+#notch span[data-i18n] { font-family: var(--font); font-size: 12px; margin-right: 3px; }
