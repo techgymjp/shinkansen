@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が pt のときのアプリ名 (ホーム画面に出る短い名前) -->
+    <string name="app_name">Trem-bala</string>
+    <string name="title_activity_main">Trem-bala</string>
+</resources>

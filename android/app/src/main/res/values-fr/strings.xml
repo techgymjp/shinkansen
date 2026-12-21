@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- 端末の言語が fr のときのアプリ名 (ホーム画面に出る短い名前) -->
+    <string name="app_name">Shinkansen fou</string>
+    <string name="title_activity_main">Shinkansen fou</string>
+</resources>

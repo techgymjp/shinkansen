@@ -1126,8 +1126,16 @@ function renderTitle(dt) {
 }
 
 // 表示言語
+// 加速ボタンの文字が丸からはみ出さないよう、長い言語では小さくする
+function fitAccelLabel() {
+  const b = $('t-accel');
+  const n = b.textContent.trim().length;
+  if (n <= 4) b.style.removeProperty('font-size');
+  else b.style.setProperty('font-size', n <= 6 ? '17px' : n <= 8 ? '14px' : '12px', 'important');
+}
 function refreshLang() {
   applyLang();
+  fitAccelLabel();
   labelStations();
   labelMinimap();
   loadBest();
