@@ -12,7 +12,7 @@ import { Explosion } from './effects.js';
 import { canvasTex } from './models.js';
 import { isNative, onBackButton, exitApp, shareNative, canShareNative } from './native.js';
 import { Ads } from './ads.js';
-import { t, apply as applyLang, setLang, onLangChange, nameOf, stationName, getLang } from './i18n.js';
+import { t, apply as applyLang, setLang, onLangChange, nameOf, stationName, altName, getLang, LANGS } from './i18n.js';
 
 const MAX_KMH = 603;
 const $ = (id) => document.getElementById(id);
@@ -189,6 +189,28 @@ for (const id of ['controls', 'picker']) $(id).addEventListener('click', (e) => 
 // 出発駅・到着駅・速度は、ブラウザ標準のリストの代わりにゲームの画面で選ぶ
 // (select は値の入れ物として残し、見た目はボタンとリストにする)
 const pickers = [];
+// 選択リストを開く。items: [{ label, on, pick }]
+function openPicker(title, items, back) {
+  const list = $('picker-list');
+  list.innerHTML = '';
+  $('picker-title').textContent = title;
+  for (const it of items) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.textContent = it.label;
+    if (it.on) item.className = 'on';
+    item.addEventListener('click', () => {
+      it.pick();
+      closeOverlays();
+      syncPickers();
+      if (back) back.focus();
+    });
+    list.append(item);
+  }
+  $('picker').hidden = false;
+  const on = list.querySelector('.on');
+  if (on) { on.scrollIntoView({ block: 'center' }); on.focus(); }
+}
 document.querySelectorAll('#title .form select').forEach((sel) => {
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -197,28 +219,17 @@ document.querySelectorAll('#title .form select').forEach((sel) => {
   sel.classList.add('nsel');
   const title = sel.closest('label').querySelector('span');
   btn.addEventListener('click', () => {
-    const list = $('picker-list');
-    list.innerHTML = '';
-    $('picker-title').textContent = title.textContent;
-    for (const o of sel.options) {
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.textContent = o.text;
-      if (o.value === sel.value) item.className = 'on';
-      item.addEventListener('click', () => {
-        sel.value = o.value;
-        sel.dispatchEvent(new Event('change'));
-        closeOverlays();
-        syncPickers();
-        btn.focus();
-      });
-      list.append(item);
-    }
-    $('picker').hidden = false;
-    const on = list.querySelector('.on');
-    if (on) { on.scrollIntoView({ block: 'center' }); on.focus(); }
+    openPicker(title.textContent, [...sel.options].map((o) => ({
+      label: o.text,
+      on: o.value === sel.value,
+      pick: () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); },
+    })), btn);
   });
   pickers.push([sel, btn]);
+});
+// 表示言語 (15 言語)
+$('btn-lang').addEventListener('click', () => {
+  openPicker(t('title.lang'), LANGS.map(([code, label]) => ({ label, on: code === getLang(), pick: () => setLang(code) })), $('btn-lang'));
 });
 function syncPickers() {
   for (const [sel, btn] of pickers) {
@@ -677,7 +688,7 @@ const EVENTS = [];
 const plainName = (n) => n.replace(/[（(].*?[）)]/, '').trim();
 const voiceLang = () => t('voice.lang');
 for (const s of STATIONS) {
-  EVENTS.push({ km: s.km - 2.0, key: 'near:' + s.name, st: s, fn: () => announce(t('ann.near', { st: stationName(s) }), t('voice.near', { kana: s.kana, name: s.en })) });
+  EVENTS.push({ km: s.km - 2.0, key: 'near:' + s.name, st: s, fn: () => announce(t('ann.near', { st: stationName(s) }), t('voice.near', { kana: s.kana, name: stationName(s) })) });
 }
 for (const l of LANDMARKS) {
   if (l.type === 'river') continue;
@@ -713,7 +724,7 @@ function checkEvents(prev, cur) {
   // 駅通過テロップ
   for (const s of STATIONS) {
     if (s.km > prev && s.km <= cur && s.km > course.startKm && s.km < course.goalKm) {
-      telop(t('telop.pass', { km: s.km.toFixed(1), clock: $('hud-clock').textContent }), stationName(s), getLang() === 'en' ? s.name : s.en);
+      telop(t('telop.pass', { km: s.km.toFixed(1), clock: $('hud-clock').textContent }), stationName(s), altName(s));
       sound.chime();
     }
   }
@@ -849,9 +860,9 @@ function finish() {
   clearSave();
   P.km = course.goalKm;
   const st = STATIONS[course.to];
-  telop(t('telop.arrive', { t: fmtTime(totalTime()), n: P.booms }), t('telop.arriveMain', { st: stationName(st) }), getLang() === 'en' ? st.name : st.en);
+  telop(t('telop.arrive', { t: fmtTime(totalTime()), n: P.booms }), t('telop.arriveMain', { st: stationName(st) }), altName(st));
   sound.chime();
-  sound.say(t('voice.arrive', { kana: st.kana, name: st.en }), voiceLang());
+  sound.say(t('voice.arrive', { kana: st.kana, name: stationName(st) }), voiceLang());
   const debugRun = DBG.run;
   const total = totalTime();
   const recT = readRecord('time'), recC = readRecord('clean');
@@ -1019,11 +1030,11 @@ function frame(now) {
       const st = STATIONS[course.from];
       if (resumed) {
         const near = STATIONS.reduce((a, b) => (Math.abs(b.km - P.km) < Math.abs(a.km - P.km) ? b : a));
-        telop(t('telop.resume', { to: stationName(STATIONS[course.to]), km: P.km.toFixed(1) }), t('telop.resumeMain'), getLang() === 'en' ? `${near.name}付近` : `near ${near.en}`);
-        sound.say(t('voice.resume', { kana: STATIONS[course.to].kana, name: STATIONS[course.to].en }), voiceLang());
+        telop(t('telop.resume', { to: stationName(STATIONS[course.to]), km: P.km.toFixed(1) }), t('telop.resumeMain'), getLang() === 'ja' ? `near ${near.en}` : `${near.name}付近`);
+        sound.say(t('voice.resume', { kana: STATIONS[course.to].kana, name: stationName(STATIONS[course.to]) }), voiceLang());
       } else {
-        telop(t('telop.depart', { to: stationName(STATIONS[course.to]) }), t('telop.departMain', { st: stationName(st) }), getLang() === 'en' ? st.name : st.en);
-        sound.say(t('voice.depart', { kana: STATIONS[course.to].kana, name: STATIONS[course.to].en }), voiceLang());
+        telop(t('telop.depart', { to: stationName(STATIONS[course.to]) }), t('telop.departMain', { st: stationName(st) }), altName(st));
+        sound.say(t('voice.depart', { kana: STATIONS[course.to].kana, name: stationName(STATIONS[course.to]) }), voiceLang());
       }
     }
     updateCamera(dt);
@@ -1122,7 +1133,6 @@ function refreshLang() {
   loadBest();
   showContinue();
 }
-document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 onLangChange(refreshLang);
 refreshLang();
 

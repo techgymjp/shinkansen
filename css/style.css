@@ -14,7 +14,7 @@
   --panel: rgba(10, 16, 24, 0.72);
   --text: #f2f5f8;
   --red: #e8302a;
-  --font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --font: "Noto Sans JP", "Noto Sans KR", "Noto Sans TC", "Noto Sans Thai", "Noto Sans Arabic", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Apple SD Gothic Neo", "PingFang TC", Tahoma, sans-serif;
   --led-font: "DotGothic16", "MS Gothic", monospace;
 }
 * { box-sizing: border-box; }
@@ -259,11 +259,11 @@ td { text-align: right; font-family: var(--led-font); color: var(--led); font-si
 .langsel { display: flex; justify-content: center; gap: 8px; margin: 0 0 14px; }
 .langbtn { font-family: var(--font); font-size: 13px; padding: 5px 16px; border-radius: 16px; background: rgba(20,28,38,0.8); border: 1px solid #4a5666; color: #cfd8e3; }
 .langbtn.on { background: var(--blue2); border-color: #7fb0ff; color: #fff; font-weight: 700; }
-html[lang="en"] h1 { font-size: clamp(32px, 6.2vw, 72px); letter-spacing: 0.03em; }
+html:not([lang="ja"]):not([lang="zh-TW"]) h1 { font-size: clamp(30px, 6vw, 72px); letter-spacing: 0.03em; }
 @media (orientation: landscape) and (max-height: 500px) {
   .langsel { margin-bottom: 8px; }
   .langbtn { font-size: 12px; padding: 3px 12px; }
-  html[lang="en"] h1 { font-size: 34px; }
+  html:not([lang="ja"]):not([lang="zh-TW"]) h1 { font-size: 30px; }
 }
 
 /* 画面より中身が高いときは上から表示してスクロールする (中央寄せで上が切れないように) */
@@ -370,3 +370,17 @@ html[lang="en"] h1 { font-size: clamp(32px, 6.2vw, 72px); letter-spacing: 0.03em
   #telop { top: 29%; }
   .touchmode #dash { bottom: 128px; }
 }
+
+/* ---------- 言語ごとの調整 ---------- */
+/* アラビア語は右から左。運転中の計器や操作ボタンの並びは変えない (左右の線路と向きを合わせるため) */
+html[dir="rtl"] #hud, html[dir="rtl"] #touch, html[dir="rtl"] #frame { direction: ltr; }
+html[dir="rtl"] #hud .panel, html[dir="rtl"] #telop, html[dir="rtl"] #announce, html[dir="rtl"] #alert { unicode-bidi: plaintext; }
+html[dir="rtl"] .howto, html[dir="rtl"] .tut { text-align: right; }
+html[dir="rtl"] .howto ul { padding-left: 0; padding-right: 18px; }
+html[dir="rtl"] .pick { text-align: right; padding: 6px 12px 6px 30px; }
+html[dir="rtl"] .pick::after { right: auto; left: 10px; }
+html[dir="rtl"] .t-inner.small .plist button { text-align: right; }
+html[dir="rtl"] .ctlbtn { margin-left: 0; margin-right: 8px; }
+/* アラビア語・タイ語は文字の間を空けない (つながる文字が離れてしまう)。斜体もやめる */
+html[lang="ar"] *, html[lang="th"] * { letter-spacing: 0 !important; }
+html[lang="ar"] h1, html[lang="th"] h1, html[lang="ko"] h1 { font-style: normal; }
