@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Text zum Teilen",
   'share.boomZero': "Unfallfrei",
   'share.boomN': "{n} Unfälle",
-  'share.text': "Ich bin im Entfesselten Shinkansen {from}→{to} ({km} km) in {t} gefahren! {boom}, Höchsttempo {v} km/h #EntfesselterShinkansen",
+  'share.text': "Ich bin im Entfesselten Shinkansen {from}→{to} ({km} km) in {t} gefahren! {boom}, Höchsttempo {v} km/h #EntfesselterShinkansen #techgym",
   'share.appTitle': "Entfesselter Shinkansen",
   'telop.pass': "{km} km ab Tokio　Durchfahrt {clock}",
   'telop.depart': "Entfesselter Shinkansen nach {to}",

@@ -67,7 +67,7 @@ export default {
   'share.title': 'Share your result', 'share.x': 'Post on X', 'share.copy': 'Copy link', 'share.copied': 'Copied',
   'share.selected': 'Text selected', 'share.native': 'Share', 'share.other': 'More', 'share.textLabel': 'Text to share',
   'share.boomZero': 'Zero crashes', 'share.boomN': '{n} crashes',
-  'share.text': 'I ran {from}→{to} ({km} km) in {t} on Runaway Shinkansen! {boom}, top speed {v} km/h #RunawayShinkansen',
+  'share.text': 'I ran {from}→{to} ({km} km) in {t} on Runaway Shinkansen! {boom}, top speed {v} km/h #RunawayShinkansen #techgym',
   'share.appTitle': 'Runaway Shinkansen',
   'telop.pass': '{km} km from Tokyo　Passing at {clock}',
   'telop.depart': 'Runaway Shinkansen for {to}', 'telop.departMain': 'Departing {st}',

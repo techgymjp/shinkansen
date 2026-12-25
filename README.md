@@ -28,7 +28,11 @@ python3 -m http.server 8000
 # → http://localhost:8000/
 ```
 
-GitHub Pages などにそのまま置いても動きます。
+Web 版は GitHub Pages で公開しています：https://techgymjp.github.io/shinkansen/
+
+- 既定ブランチに push すると `.github/workflows/pages.yml` が `npm run build` の `www/` を公開する
+- 結果のシェア（X・LINE・Facebook・リンクのコピー・端末の共有メニュー）では、この URL と `#techgym` を付けて共有する
+- 以前公開していた Vercel（`vercel.json`）のプロジェクトは、Google Play・AdMob に登録した URL のために残している
 
 ## Android 版
 

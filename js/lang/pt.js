@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Texto para compartilhar",
   'share.boomZero': "Sem batidas",
   'share.boomN': "{n} batidas",
-  'share.text': "Fiz {from}→{to} ({km} km) em {t} no Trem-bala desgovernado! {boom}, velocidade máxima {v} km/h #TremBalaDesgovernado",
+  'share.text': "Fiz {from}→{to} ({km} km) em {t} no Trem-bala desgovernado! {boom}, velocidade máxima {v} km/h #TremBalaDesgovernado #techgym",
   'share.appTitle': "Trem-bala desgovernado",
   'telop.pass': "A {km} km de Tóquio　Passando às {clock}",
   'telop.depart': "Trem-bala desgovernado com destino a {to}",

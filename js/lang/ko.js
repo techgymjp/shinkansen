@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "공유할 문장",
   'share.boomZero': "충돌 0회 무사고 운전",
   'share.boomN': "충돌 {n}회",
-  'share.text': "폭주 신칸센으로 {from}→{to} ({km}km)를 {t}에 주파! {boom}, 최고 {v}km/h #폭주신칸센",
+  'share.text': "폭주 신칸센으로 {from}→{to} ({km}km)를 {t}에 주파! {boom}, 최고 {v}km/h #폭주신칸센 #techgym",
   'share.appTitle': "폭주 신칸센",
   'telop.pass': "도쿄에서 {km}km　{clock} 통과",
   'telop.depart': "{to}행　폭주 신칸센",

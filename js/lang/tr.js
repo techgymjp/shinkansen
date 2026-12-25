@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Paylaşılacak metin",
   'share.boomZero': "Kazasız",
   'share.boomN': "{n} kaza",
-  'share.text': "Çılgın Shinkansen’de {from}→{to} ({km} km) yolunu {t} sürede tamamladım! {boom}, azami {v} km/sa #CilginShinkansen",
+  'share.text': "Çılgın Shinkansen’de {from}→{to} ({km} km) yolunu {t} sürede tamamladım! {boom}, azami {v} km/sa #CilginShinkansen #techgym",
   'share.appTitle': "Çılgın Shinkansen",
   'telop.pass': "Tokyo’dan {km} km　Geçiş {clock}",
   'telop.depart': "{to} yönüne Çılgın Shinkansen",

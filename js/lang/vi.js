@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Văn bản để chia sẻ",
   'share.boomZero': "Không va chạm",
   'share.boomN': "{n} lần va chạm",
-  'share.text': "Mình đã chạy {from}→{to} ({km} km) trong {t} với Shinkansen Mất Kiểm Soát! {boom}, tối đa {v} km/h #ShinkansenMatKiemSoat",
+  'share.text': "Mình đã chạy {from}→{to} ({km} km) trong {t} với Shinkansen Mất Kiểm Soát! {boom}, tối đa {v} km/h #ShinkansenMatKiemSoat #techgym",
   'share.appTitle': "Shinkansen Mất Kiểm Soát",
   'telop.pass': "Cách Tokyo {km} km　Qua lúc {clock}",
   'telop.depart': "Shinkansen Mất Kiểm Soát đi {to}",

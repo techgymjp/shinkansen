@@ -894,7 +894,8 @@ function finish() {
 }
 
 // ---------------- 結果のシェア ----------------
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-shinkansen/';
+// シェアで共有する URL: Web 版のゲーム (GitHub Pages)
+const SHARE_URL = 'https://techgymjp.github.io/shinkansen/';
 let shareText = '';
 function setupShare(goalName, total) {
   const from = stationName(STATIONS[course.from]);

@@ -67,7 +67,7 @@ export default {
   'share.title': '結果をシェア', 'share.x': 'X でポスト', 'share.copy': 'リンクをコピー', 'share.copied': 'コピーしました',
   'share.selected': '文章を選択しました', 'share.native': 'シェア', 'share.other': 'その他', 'share.textLabel': 'シェア用の文章',
   'share.boomZero': '大爆発ゼロの無事故運転', 'share.boomN': '大爆発{n}回',
-  'share.text': '暴走新幹線で{from}→{to}（{km}km）を{t}で走破！{boom}、最高{v}km/h #暴走新幹線',
+  'share.text': '暴走新幹線で{from}→{to}（{km}km）を{t}で走破！{boom}、最高{v}km/h #暴走新幹線 #techgym',
   'share.appTitle': '暴走新幹線',
   'telop.pass': '東京から {km}km　{clock} 通過',
   'telop.depart': '{to}ゆき　暴走新幹線', 'telop.departMain': '{st} 出発',

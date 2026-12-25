@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Текст для отправки",
   'share.boomZero': "Без аварий",
   'share.boomN': "Аварий: {n}",
-  'share.text': "Я проехал {from}→{to} ({km} км) за {t} в «Безумном синкансэне»! {boom}, максимум {v} км/ч #БезумныйСинкансэн",
+  'share.text': "Я проехал {from}→{to} ({km} км) за {t} в «Безумном синкансэне»! {boom}, максимум {v} км/ч #БезумныйСинкансэн #techgym",
   'share.appTitle': "Безумный синкансэн",
   'telop.pass': "{km} км от Токио　Проезд в {clock}",
   'telop.depart': "Безумный синкансэн до станции {to}",

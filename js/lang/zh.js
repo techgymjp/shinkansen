@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "分享用文字",
   'share.boomZero': "零撞車無事故駕駛",
   'share.boomN': "撞車 {n} 次",
-  'share.text': "我用暴走新幹線以 {t} 跑完 {from}→{to}（{km} 公里）！{boom}，最高時速 {v} 公里 #暴走新幹線",
+  'share.text': "我用暴走新幹線以 {t} 跑完 {from}→{to}（{km} 公里）！{boom}，最高時速 {v} 公里 #暴走新幹線 #techgym",
   'share.appTitle': "暴走新幹線",
   'telop.pass': "距東京 {km} 公里　{clock} 通過",
   'telop.depart': "開往{to}　暴走新幹線",

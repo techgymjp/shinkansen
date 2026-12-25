@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Texto para compartir",
   'share.boomZero': "Sin choques",
   'share.boomN': "{n} choques",
-  'share.text': "¡Recorrí {from}→{to} ({km} km) en {t} en Tren bala desbocado! {boom}, velocidad máxima {v} km/h #TrenBalaDesbocado",
+  'share.text': "¡Recorrí {from}→{to} ({km} km) en {t} en Tren bala desbocado! {boom}, velocidad máxima {v} km/h #TrenBalaDesbocado #techgym",
   'share.appTitle': "Tren bala desbocado",
   'telop.pass': "A {km} km de Tokio　Paso a las {clock}",
   'telop.depart': "Tren bala desbocado con destino a {to}",

@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Teks untuk dibagikan",
   'share.boomZero': "Tanpa tabrakan",
   'share.boomN': "{n} tabrakan",
-  'share.text': "Aku menempuh {from}→{to} ({km} km) dalam {t} di Shinkansen Lepas Kendali! {boom}, kecepatan maks {v} km/jam #ShinkansenLepasKendali",
+  'share.text': "Aku menempuh {from}→{to} ({km} km) dalam {t} di Shinkansen Lepas Kendali! {boom}, kecepatan maks {v} km/jam #ShinkansenLepasKendali #techgym",
   'share.appTitle': "Shinkansen Lepas Kendali",
   'telop.pass': "{km} km dari Tokyo　Melintas pukul {clock}",
   'telop.depart': "Shinkansen Lepas Kendali tujuan {to}",

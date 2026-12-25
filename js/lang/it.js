@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "Testo da condividere",
   'share.boomZero': "Senza incidenti",
   'share.boomN': "{n} schianti",
-  'share.text': "Ho fatto {from}→{to} ({km} km) in {t} con Shinkansen impazzito! {boom}, velocità massima {v} km/h #ShinkansenImpazzito",
+  'share.text': "Ho fatto {from}→{to} ({km} km) in {t} con Shinkansen impazzito! {boom}, velocità massima {v} km/h #ShinkansenImpazzito #techgym",
   'share.appTitle': "Shinkansen impazzito",
   'telop.pass': "A {km} km da Tokyo　Passaggio alle {clock}",
   'telop.depart': "Shinkansen impazzito per {to}",

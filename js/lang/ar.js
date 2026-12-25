@@ -119,7 +119,7 @@ export default {
   'share.textLabel': "نص للمشاركة",
   'share.boomZero': "بلا اصطدام",
   'share.boomN': "{n} اصطدام",
-  'share.text': "قطعت {from}→{to} ({km} كم) في {t} في لعبة شينكانسن الجامح! {boom}، والسرعة القصوى {v} كم/س #شينكانسن_الجامح",
+  'share.text': "قطعت {from}→{to} ({km} كم) في {t} في لعبة شينكانسن الجامح! {boom}، والسرعة القصوى {v} كم/س #شينكانسن_الجامح #techgym",
   'share.appTitle': "شينكانسن الجامح",
   'telop.pass': "على بعد {km} كم من طوكيو　المرور الساعة {clock}",
   'telop.depart': "شينكانسن الجامح المتجه إلى {to}",
