@@ -9,6 +9,8 @@ for (const item of ['index.html', 'css', 'js', 'vendor', 'fonts']) {
   const src = path.join(root, item);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(out, item), { recursive: true });
 }
+// Web 版だけ: X などでシェアしたときのカード画像 (index.html の og:image)
+if (process.env.APP_BUILD !== '1') fs.copyFileSync(path.join(root, 'ogp.jpg'), path.join(out, 'ogp.jpg'));
 // アプリ用のビルド (APP_BUILD=1, npm run build:app) では、Web 版だけの部分を取り除く。
 // Google Play へのリンクや撮影用のフックがアプリに入っていると、App Store の審査で
 // 「審査中に隠した機能」(Guideline 5.6) とみなされることがあるため。
