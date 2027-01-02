@@ -580,8 +580,8 @@ float fHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
       // 屋上: 外壁より暗い防水面
       diffuseColor.rgb = wall * 0.62 + vec3(0.04);
     } else {
-      float floorH = st == 4 ? 2.9 : (st == 2 ? 3.0 : 3.6);
-      float bay = st == 4 ? 3.6 : (st == 2 ? 3.6 : (st == 3 ? 1.6 : 3.0));
+      float floorH = st == 5 ? 2.8 : st == 4 ? 2.9 : (st == 2 ? 3.0 : 3.6);
+      float bay = st == 5 ? 1.82 : st == 4 ? 3.6 : (st == 2 ? 3.6 : (st == 3 ? 1.6 : 3.0));
       vec2 cell = vec2(vFac.x / bay, vFac.y / floorH);
       vec2 f = fract(cell);
       vec2 id = floor(cell);
@@ -608,33 +608,46 @@ float fHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
         win = (1.0 - step(0.93, f.x)) * (1.0 - step(0.95, f.y));
         glass = col;
         col = wall * 0.9;
+      } else if (st == 5) {
+        // 昔ながらの日本家屋: 白い漆喰、焦げ茶の柱と梁、下は板張り (腰板)、窓は障子
+        vec3 wood = vec3(0.24, 0.16, 0.1) * (0.9 + 0.2 * hc);
+        float post = 1.0 - step(0.08, f.x) * step(f.x, 0.92);
+        float beam = 1.0 - step(0.06, f.y) * step(f.y, 0.95);
+        float koshi = step(f.y, 0.32);
+        col = mix(wall, wood * 1.25 + vec3(0.03) * step(0.5, fract(vFac.y * 5.0)), koshi);
+        col = mix(col, wood, max(post, beam));
+        win = step(0.55, h) * step(0.12, f.x) * step(f.x, 0.88) * step(0.36, f.y) * step(f.y, 0.88);
+        // 障子の桟
+        vec2 g = fract(vec2(f.x * 4.0, f.y * 5.0));
+        float kumiko = 1.0 - step(0.1, g.x) * step(0.1, g.y);
+        glass = mix(vec3(0.9, 0.86, 0.74), wood * 1.4, kumiko * 0.8);
       } else {
         // 住宅: 窓はまばら
         win = step(0.22, f.x) * step(f.x, 0.78) * step(0.32, f.y) * step(f.y, 0.8) * step(0.35, h);
         glass = vec3(0.22, 0.25, 0.28);
       }
       // 1 階は店やエントランスで暗め (住宅以外)
-      if (st != 4 && vFac.y < floorH) { glass = vec3(0.18, 0.19, 0.2); col = wall * 0.8; }
+      if (st < 4 && vFac.y < floorH) { glass = vec3(0.18, 0.19, 0.2); col = wall * 0.8; }
       vec3 pat = mix(col, glass, win);
       // 屋上の縁 (パラペット)
       pat *= 1.0 - 0.12 * step(vTop - 0.7, vFac.y);
       // 遠くでは平均の色にする (模様のちらつき防止)
       vec2 fw = fwidth(cell);
       float far = clamp(max(fw.x, fw.y) * 1.6 - 0.35, 0.0, 1.0);
-      vec3 avg = st == 3 ? mix(col, glass, 0.85) : mix(col, glass, st == 4 ? 0.12 : 0.38);
+      vec3 avg = st == 5 ? mix(wall, vec3(0.3, 0.2, 0.13), 0.4) : st == 3 ? mix(col, glass, 0.85) : mix(col, glass, st == 4 ? 0.12 : 0.38);
       diffuseColor.rgb = mix(pat, avg, far);
       // 夜: 一部の窓に明かりをともす
       if (uNight > 0.0) {
         float on = step(0.45, fHash(id * 1.7 + sty)) * win;
-        vec3 lamp = mix(vec3(1.0, 0.82, 0.5), vec3(0.85, 0.92, 1.0), step(0.7, h));
-        fLit = lamp * mix(on, (st == 4 ? 0.1 : 0.3), far) * uNight * 0.9;
+        vec3 lamp = st == 5 ? vec3(1.0, 0.78, 0.45) : mix(vec3(1.0, 0.82, 0.5), vec3(0.85, 0.92, 1.0), step(0.7, h));
+        fLit = lamp * mix(on, (st >= 4 ? 0.1 : 0.3), far) * uNight * 0.9;
       }
     }
   }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   totalEmissiveRadiance += fLit;`);
   };
-  m.customProgramCacheKey = () => 'facade-v3';
+  m.customProgramCacheKey = () => 'facade-v4';
   return m;
 }
 
@@ -651,6 +664,26 @@ export function gableRoofGeometry() {
   ];
   // 外から見て反時計回りになるよう、各三角形の 2 点目と 3 点目を入れ替える
   for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) [p[i + 3 + k], p[i + 6 + k]] = [p[i + 6 + k], p[i + 3 + k]];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+// 寄棟屋根 (幅 1・奥行き 1・高さ 1、底面 y=0、棟は z 方向で長さ 0.5)。軒の出は大きさで決める
+export function hipRoofGeometry(ridge = 0.25) {
+  const A = [-0.5, 0, -0.5], B = [0.5, 0, -0.5], C = [0.5, 0, 0.5], D = [-0.5, 0, 0.5];
+  const R1 = [0, 1, -ridge], R2 = [0, 1, ridge];
+  const tris = [[D, C, R2], [B, A, R1], [A, D, R2], [A, R2, R1], [C, B, R1], [C, R1, R2], [A, B, C], [A, C, D]];
+  const p = [];
+  for (let [a, b, c] of tris) {
+    // 外向きになるよう並びをそろえる (底面は下向き)
+    const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3 - 0.3, (a[2] + b[2] + c[2]) / 3];
+    if (n[0] * cen[0] + n[1] * cen[1] + n[2] * cen[2] < 0) [b, c] = [c, b];
+    p.push(...a, ...b, ...c);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.computeVertexNormals();

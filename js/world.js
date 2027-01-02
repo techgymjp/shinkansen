@@ -6,7 +6,7 @@ import {
 } from './route.js';
 import {
   makePagoda, makeTemple, makeCastle, makeKofun, makeFuji, makeMountain, makeTokyoTower,
-  makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex, facadeMaterial, gableRoofGeometry,
+  makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex, facadeMaterial, gableRoofGeometry, hipRoofGeometry,
 } from './models.js';
 import { palette } from './environment.js';
 
@@ -170,6 +170,7 @@ function assets() {
   G.bldMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: buildingTex() });
   G.facade = facadeMaterial();
   G.gableGeo = gableRoofGeometry();
+  G.hipGeo = hipRoofGeometry();
   G.road = new THREE.MeshLambertMaterial({ color: 0x6e6f70 });
   G.fieldGeo = new THREE.BoxGeometry(1, 0.15, 1).translate(0, 0.08, 0);
   G.fieldMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -617,7 +618,9 @@ function buildChunk(index) {
   const isRoadRow = (row) => row % 4 === 3;
   const isRoadLot = (lot) => lot % 6 === 0;
   const used = new Set();
-  const houseRoofs = [], flatTops = [];
+  const houseRoofs = [], flatTops = [], wafuHouses = [], kawara = [];
+  // 昔ながらの日本家屋の割合 (田舎ほど多い)
+  const wafuRate = dens < 6 ? 0.85 : dens < 12 ? 0.55 : 0.25;
   const nHouse = Math.min(700, Math.round(40 + dens * 45));
   for (let i = 0; i < nHouse; i++) {
     const side = r() < 0.5 ? 1 : -1;
@@ -630,6 +633,16 @@ function buildChunk(index) {
     const km = ((lot + 0.5) * LOT) / 1000, off = side * (20 + row * ROW);
     if (km < a || km >= b || tooClose(km, off)) continue;
     const [x, z, yaw] = putAt(km, off);
+    if (r() < wafuRate) {
+      // 日本家屋: 平屋か 2 階建て。瓦の寄棟屋根は軒を深く出し、2 階建ては 1 階にも庇 (下屋) を回す
+      const two = r() < 0.55;
+      const w = 9 + r() * 3.5, d = 8 + r() * 2.5, h = two ? 5.6 : 3.1;
+      wafuHouses.push([x, 0, z, yaw, w, h, d]);
+      const rh = 2.3 + r() * 0.9;
+      kawara.push([x, h - 0.15, z, yaw + Math.PI / 2, d * 1.38, rh, w * 1.3]);
+      if (two) kawara.push([x, 2.55, z, yaw + Math.PI / 2, d * 1.3, 0.95, w * 1.22]);
+      continue;
+    }
     const w = 7.2 + r() * 2.6, d = 7.8 + r() * 2.4;
     const h = r() < 0.78 ? 5.6 + r() * 0.9 : 3.1 + r() * 0.5; // 2 階建てが多い
     houses.push([x, 0, z, yaw, w, h, d]);
@@ -795,6 +808,8 @@ function buildChunk(index) {
   const hi = instancedStyled(G.boxGeo0, G.facade, houses, () => houseColors[Math.floor(r() * houseColors.length)], () => 4); if (hi) grp.add(hi);
   const ro = instanced(G.gableGeo, G.houseMat, houseRoofs, () => roofColors[Math.floor(r() * roofColors.length)]); if (ro) grp.add(ro);
   const ft = instanced(G.boxGeo0, G.houseMat, flatTops, () => 0xd6d2c8); if (ft) grp.add(ft);
+  const wh = instancedStyled(G.boxGeo0, G.facade, wafuHouses, () => [0xf4f1e8, 0xece6d6, 0xf7f5ef, 0xe4dccb][Math.floor(r() * 4)], () => 5); if (wh) grp.add(wh);
+  const kw = instanced(G.hipGeo, G.houseMat, kawara, () => (snow ? 0xe6ebf0 : [0x3a3d42, 0x55595f, 0x474c54, 0x2e3136, 0x626770, 0x3f4650][Math.floor(r() * 6)])); if (kw) grp.add(kw);
   const bi = instancedStyled(G.boxGeo0, G.facade, blds, () => bldColors[Math.floor(r() * bldColors.length)], (i) => bStyles[i]); if (bi) grp.add(bi);
   const ti = instancedStyled(G.boxGeo0, G.facade, tiers, () => bldColors[Math.floor(r() * bldColors.length)], (i) => tierStyles[i]); if (ti) grp.add(ti);
   const rs = instanced(G.boxGeo0, G.houseMat, roofStuff, () => [0x9a9d9f, 0xb8b9b6, 0x7d8185][Math.floor(r() * 3)]); if (rs) grp.add(rs);
