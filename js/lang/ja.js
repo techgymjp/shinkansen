@@ -5,6 +5,7 @@ export default {
   'title.tag': '東京 → 博多 1,069km　最高時速 <b>603</b> km/h',
   'title.from': '出発', 'title.to': '到着', 'title.time': '時間',
   'scale.1': '等倍（リアル）', 'scale.2': '2倍速', 'scale.4': '4倍速', 'scale.8': '8倍速',
+  'bgm.label': "BGM：{name}", 'bgm.auto': "自動", 'bgm.express': "疾走", 'bgm.wafu': "和風", 'bgm.night': "夜行", 'bgm.off': "なし",
   'title.season': "季節", 'title.tod': "時間帯", 'title.weather': "天気", 'env.auto': "おまかせ", 'season.spring': "春", 'season.summer': "夏", 'season.autumn': "秋", 'season.winter': "冬", 'tod.morning': "朝", 'tod.day': "昼", 'tod.evening': "夕方", 'tod.night': "夜", 'weather.clear': "晴れ", 'weather.cloudy': "くもり", 'weather.rain': "雨", 'weather.snow': "雪",
   'title.voice': '車内放送（音声合成）',
   'title.start': '出発進行!',

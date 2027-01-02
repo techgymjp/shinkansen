@@ -7,6 +7,7 @@ export default {
   'title.to': "Nach",
   'title.time': "Tempo",
   'scale.1': "Echtzeit",
+  'bgm.label': "Musik: {name}", 'bgm.auto': "Auto", 'bgm.express': "Vollgas", 'bgm.wafu': "Fuji-Linie", 'bgm.night': "Nachtexpress", 'bgm.off': "Aus",
   'title.season': "Jahreszeit", 'title.tod': "Tageszeit", 'title.weather': "Wetter", 'env.auto': "Zufällig", 'season.spring': "Frühling", 'season.summer': "Sommer", 'season.autumn': "Herbst", 'season.winter': "Winter", 'tod.morning': "Morgen", 'tod.day': "Tag", 'tod.evening': "Abend", 'tod.night': "Nacht", 'weather.clear': "Klar", 'weather.cloudy': "Bewölkt", 'weather.rain': "Regen", 'weather.snow': "Schnee",
   'scale.2': "2-fach",
   'scale.4': "4-fach",

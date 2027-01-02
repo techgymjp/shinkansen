@@ -7,6 +7,7 @@ export default {
   'title.to': "도착",
   'title.time': "속도",
   'scale.1': "실제 시간",
+  'bgm.label': "BGM: {name}", 'bgm.auto': "자동", 'bgm.express': "질주", 'bgm.wafu': "일본풍", 'bgm.night': "야간열차", 'bgm.off': "끄기",
   'title.season': "계절", 'title.tod': "시간대", 'title.weather': "날씨", 'env.auto': "랜덤", 'season.spring': "봄", 'season.summer': "여름", 'season.autumn': "가을", 'season.winter': "겨울", 'tod.morning': "아침", 'tod.day': "낮", 'tod.evening': "저녁", 'tod.night': "밤", 'weather.clear': "맑음", 'weather.cloudy': "흐림", 'weather.rain': "비", 'weather.snow': "눈",
   'scale.2': "2배속",
   'scale.4': "4배속",

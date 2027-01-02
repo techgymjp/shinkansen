@@ -263,6 +263,22 @@ $('btn-quit').addEventListener('click', async () => {
   toTitle();
 });
 $('btn-resume').addEventListener('click', togglePause);
+// BGM の選曲 (自動 → 疾走 → 和風 → 夜行 → なし)。押すとその場で試し聴きできる
+const BGM_MODES = ['auto', 'express', 'wafu', 'night', 'off'];
+const BGM_KEY = 'bousou_bgm';
+try { const v = localStorage.getItem(BGM_KEY); if (BGM_MODES.includes(v)) sound.setBgmMode(v); } catch {}
+const showBgm = () => { $('btn-bgm').textContent = t('bgm.label', { name: t('bgm.' + sound.bgmMode) }); };
+showBgm();
+onLangChange(showBgm);
+$('btn-bgm').addEventListener('click', () => {
+  sound.init();
+  const mode = BGM_MODES[(BGM_MODES.indexOf(sound.bgmMode) + 1) % BGM_MODES.length];
+  sound.bgmStop();
+  sound.setBgmMode(mode);
+  if (!['auto', 'off'].includes(mode)) sound.bgmStart(); // 試し聴き
+  try { localStorage.setItem(BGM_KEY, mode); } catch {}
+  showBgm();
+});
 $('btn-pause').addEventListener('click', togglePause);
 $('btn-mute').addEventListener('click', toggleMute);
 
@@ -422,6 +438,7 @@ function startGame(resume) {
   course = { from, to, startKm: STATIONS[from].km, goalKm: STATIONS[to].km };
   sound.init();
   sound.voice = $('chk-voice').checked;
+  sound.bgmReset();
   Object.assign(P, { km: isNaN(DBG.start) ? course.startKm : DBG.start, v: DBG.speed, lat: LANE_OFF, accel: false, pending: null, changing: null, booms: 0, time: 0, passed: 0, maxV: 0, rewardUsed: false });
   // 続きから: 位置と記録を戻し、速度0から再出発 (周りの列車は配置し直す)
   if (resume) Object.assign(P, { km: resume.km, v: 0, booms: resume.booms, time: resume.time, passed: resume.passed, maxV: resume.maxV });
@@ -725,6 +742,7 @@ function updateHud() {
   $('hud-dist').textContent = (P.km - course.startKm).toFixed(1);
   $('hud-remain').textContent = Math.max(0, course.goalKm - P.km).toFixed(1);
   const ns = nextStation(P.km);
+  sound.bgmAt(ns);
   if (ns) { $('hud-next').textContent = stationName(ns); $('hud-nextd').textContent = (ns.km - P.km).toFixed(1) + 'km'; }
   $('hud-time').textContent = fmtTime(totalTime());
   $('hud-pen').textContent = P.booms ? t('hud.pen', { n: P.booms * 3 }) : '';

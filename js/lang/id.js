@@ -7,6 +7,7 @@ export default {
   'title.to': "Tujuan",
   'title.time': "Kecepatan",
   'scale.1': "Waktu nyata",
+  'bgm.label': "Musik: {name}", 'bgm.auto': "Otomatis", 'bgm.express': "Gas Penuh", 'bgm.wafu': "Jalur Fuji", 'bgm.night': "Ekspres Malam", 'bgm.off': "Mati",
   'title.season': "Musim", 'title.tod': "Waktu", 'title.weather': "Cuaca", 'env.auto': "Acak", 'season.spring': "Semi", 'season.summer': "Panas", 'season.autumn': "Gugur", 'season.winter': "Dingin", 'tod.morning': "Pagi", 'tod.day': "Siang", 'tod.evening': "Senja", 'tod.night': "Malam", 'weather.clear': "Cerah", 'weather.cloudy': "Berawan", 'weather.rain': "Hujan", 'weather.snow': "Salju",
   'scale.2': "Kecepatan 2×",
   'scale.4': "Kecepatan 4×",

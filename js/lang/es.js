@@ -7,6 +7,7 @@ export default {
   'title.to': "Llegada",
   'title.time': "Velocidad",
   'scale.1': "Tiempo real",
+  'bgm.label': "Música: {name}", 'bgm.auto': "Auto", 'bgm.express': "A toda máquina", 'bgm.wafu': "Línea del Fuji", 'bgm.night': "Expreso nocturno", 'bgm.off': "No",
   'title.season': "Estación", 'title.tod': "Hora", 'title.weather': "Clima", 'env.auto': "Aleatorio", 'season.spring': "Primavera", 'season.summer': "Verano", 'season.autumn': "Otoño", 'season.winter': "Invierno", 'tod.morning': "Mañana", 'tod.day': "Día", 'tod.evening': "Atardecer", 'tod.night': "Noche", 'weather.clear': "Despejado", 'weather.cloudy': "Nublado", 'weather.rain': "Lluvia", 'weather.snow': "Nieve",
   'scale.2': "Velocidad ×2",
   'scale.4': "Velocidad ×4",

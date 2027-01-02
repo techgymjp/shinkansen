@@ -1,8 +1,13 @@
 // WebAudio による走行音・効果音 (すべて合成)
+import { BgmPlayer } from './bgm-tracks.js';
+const BGM_IDS = ['express', 'wafu', 'night'];
 export class Sound {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.bgmWanted = false;
+    this.bgmMode = 'auto';
+    this.bgmReset();
   }
 
   init() {
@@ -66,89 +71,82 @@ export class Sound {
   }
 
   // ---------------- BGM (運転中だけ流す。音量は全体の消音に従う) ----------------
-  // 4 小節 (Am - F - C - G) をくり返す、走行音の邪魔にならない程度の軽い曲
+  // ---------------- BGM (3曲。自動では駅を過ぎたあと、曲の終わりで次の曲へ) ----------------
   bgmStart() {
-    if (!this.ctx || this.bgmTimer) return;
+    this.bgmWanted = true;
+    if (!this.ctx || this.bgmTimer || this.bgmMode === 'off') return;
     const ctx = this.ctx;
-    if (!this.bgmGain) {
-      this.bgmGain = ctx.createGain();
-      this.bgmGain.gain.value = 0;
-      this.bgmGain.connect(this.master);
+    if (!this.bgmNoise) {
+      this.bgmNoise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = this.bgmNoise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    this.bgmGain.gain.cancelScheduledValues(ctx.currentTime);
-    this.bgmGain.gain.setTargetAtTime(0.5, ctx.currentTime, 0.6);
-    this.bgmStep = 0;
+    const id = this.bgmMode === 'auto' ? BGM_IDS[this.bgmTurn % BGM_IDS.length] : this.bgmMode;
+    if (!this.bgm || this.bgm.id !== id) { this._bgmLoad(id); this.bgmStep = 0; }
+    this._bgmOpen();
+    this.bgmStep -= this.bgmStep % 16; // 止めた小節の頭から
     this.bgmNext = ctx.currentTime + 0.1;
     this.bgmTimer = setInterval(() => this._bgmSchedule(), 50);
   }
   bgmStop() {
+    this.bgmWanted = false;
     if (!this.bgmTimer) return;
     clearInterval(this.bgmTimer);
     this.bgmTimer = null;
-    this.bgmGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
+    const g = this.bgmGain;
+    g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+    setTimeout(() => g.disconnect(), 800);
+  }
+  // 新しく出発するときは1曲目の頭から
+  bgmReset() { this.bgmTurn = 0; this.bgmLoops = 0; this.bgmStation = null; this.bgmPassed = false; this.bgmStep = 0; }
+  // 次の駅が変わったら、いまの曲が終わったところで次の曲へ
+  bgmAt(station) {
+    if (station === this.bgmStation) return;
+    if (this.bgmStation !== null) this.bgmPassed = true;
+    this.bgmStation = station;
+  }
+  setBgmMode(mode) {
+    const playing = this.bgmWanted;
+    this.bgmStop();
+    this.bgmMode = mode;
+    this.bgmLoops = 0;
+    this.bgmStep = 0;
+    if (playing) this.bgmStart();
+  }
+  _bgmLoad(id) {
+    this.bgm = new BgmPlayer(this.ctx, null, this.bgmNoise);
+    this.bgm.load(id);
+    this.bgm.id = id;
+  }
+  _bgmOpen() {
+    this.bgmGain = this.ctx.createGain();
+    this.bgmGain.gain.value = this.bgm.track.level;
+    this.bgmGain.connect(this.master);
+    this.bgm.out = this.bgmGain;
   }
   _bgmSchedule() {
     const ctx = this.ctx;
-    if (ctx.state !== 'running') { this.bgmNext = ctx.currentTime + 0.1; return; }
-    const step = 60 / 150 / 4; // 16 分音符 (テンポ 150)
+    if (ctx.state !== 'running') { this.bgmNext = Math.max(this.bgmNext, ctx.currentTime + 0.1); return; }
     if (this.bgmNext < ctx.currentTime) this.bgmNext = ctx.currentTime + 0.05;
     while (this.bgmNext < ctx.currentTime + 0.3) {
-      this._bgmTick(this.bgmStep, this.bgmNext);
-      this.bgmNext += step;
-      this.bgmStep = (this.bgmStep + 1) % 64;
+      this.bgm.tick(this.bgmStep, this.bgmNext);
+      this.bgmNext += this.bgm.step;
+      if (++this.bgmStep >= this.bgm.len) this._bgmLoopEnd();
     }
   }
-  _bgmTick(i, t) {
-    const CHORDS = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]]; // [ベース, 和音]
-    const [root, ...tones] = CHORDS[Math.floor(i / 16)];
-    const b = i % 16;
-    if (b % 2 === 0) this._bgmNote('triangle', root + (b % 4 === 2 ? 12 : 0), t, 0.16, 0.18);
-    const arp = [0, 1, 2, 1][b % 4] + (b >= 8 ? 1 : 0);
-    this._bgmNote('square', tones[arp % 3] + 12 * (arp > 2 ? 2 : 1), t, 0.1, 0.035);
-    if (b === 0 || b === 8) this._bgmKick(t);
-    if (b % 4 === 2) this._bgmHat(t);
-  }
-  _bgmNote(type, midi, t, dur, gain) {
-    const ctx = this.ctx;
-    const o = ctx.createOscillator();
-    o.type = type;
-    o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(this.bgmGain);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  }
-  _bgmKick(t) {
-    const ctx = this.ctx;
-    const o = ctx.createOscillator();
-    o.frequency.setValueAtTime(120, t);
-    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.3, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    o.connect(g).connect(this.bgmGain);
-    o.start(t);
-    o.stop(t + 0.18);
-  }
-  _bgmHat(t) {
-    const ctx = this.ctx;
-    const s = ctx.createBufferSource();
-    s.buffer = this.noiseBuf;
-    const f = ctx.createBiquadFilter();
-    f.type = 'highpass';
-    f.frequency.value = 7000;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.06, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-    s.connect(f).connect(g).connect(this.bgmGain);
-    s.start(t, Math.random());
-    s.stop(t + 0.05);
+  _bgmLoopEnd() {
+    this.bgmStep = 0;
+    this.bgmLoops++;
+    if (this.bgmMode !== 'auto' || (!this.bgmPassed && this.bgmLoops < 2)) return; // 駅が遠くても同じ曲は2回まで
+    this.bgmTurn++;
+    this.bgmLoops = 0;
+    this.bgmPassed = false;
+    const old = this.bgmGain;
+    setTimeout(() => old.disconnect(), 2500); // 余韻が消えてから外す
+    this._bgmLoad(BGM_IDS[this.bgmTurn % BGM_IDS.length]);
+    this._bgmOpen();
   }
 
-  // 別アプリへの切り替えや広告の表示中は音を止める
   suspend() {
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
     this.stopVoice();

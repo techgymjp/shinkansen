@@ -7,6 +7,7 @@ export default {
   'title.to': "Varış",
   'title.time': "Hız",
   'scale.1': "Gerçek zaman",
+  'bgm.label': "Müzik: {name}", 'bgm.auto': "Otomatik", 'bgm.express': "Tam Gaz", 'bgm.wafu': "Fuji Hattı", 'bgm.night': "Gece Ekspresi", 'bgm.off': "Kapalı",
   'title.season': "Mevsim", 'title.tod': "Gün zamanı", 'title.weather': "Hava", 'env.auto': "Rastgele", 'season.spring': "İlkbahar", 'season.summer': "Yaz", 'season.autumn': "Sonbahar", 'season.winter': "Kış", 'tod.morning': "Sabah", 'tod.day': "Gündüz", 'tod.evening': "Akşam", 'tod.night': "Gece", 'weather.clear': "Açık", 'weather.cloudy': "Bulutlu", 'weather.rain': "Yağmur", 'weather.snow': "Kar",
   'scale.2': "2× hız",
   'scale.4': "4× hız",

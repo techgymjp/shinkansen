@@ -7,6 +7,7 @@ export default {
   'title.to': "ปลายทาง",
   'title.time': "ความเร็วเกม",
   'scale.1': "เวลาจริง",
+  'bgm.label': "เพลง: {name}", 'bgm.auto': "อัตโนมัติ", 'bgm.express': "เต็มสปีด", 'bgm.wafu': "สายฟูจิ", 'bgm.night': "ด่วนกลางคืน", 'bgm.off': "ปิด",
   'title.season': "ฤดู", 'title.tod': "ช่วงเวลา", 'title.weather': "อากาศ", 'env.auto': "สุ่ม", 'season.spring': "ใบไม้ผลิ", 'season.summer': "ร้อน", 'season.autumn': "ใบไม้ร่วง", 'season.winter': "หนาว", 'tod.morning': "เช้า", 'tod.day': "กลางวัน", 'tod.evening': "เย็น", 'tod.night': "กลางคืน", 'weather.clear': "แจ่มใส", 'weather.cloudy': "มีเมฆ", 'weather.rain': "ฝน", 'weather.snow': "หิมะ",
   'scale.2': "เร็ว 2 เท่า",
   'scale.4': "เร็ว 4 เท่า",

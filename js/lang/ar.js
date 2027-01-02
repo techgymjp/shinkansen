@@ -7,6 +7,7 @@ export default {
   'title.to': "إلى",
   'title.time': "سرعة اللعب",
   'scale.1': "الوقت الحقيقي",
+  'bgm.label': "الموسيقى: {name}", 'bgm.auto': "تلقائي", 'bgm.express': "بأقصى سرعة", 'bgm.wafu': "خط فوجي", 'bgm.night': "قطار الليل", 'bgm.off': "إيقاف",
   'title.season': "الفصل", 'title.tod': "وقت اليوم", 'title.weather': "الطقس", 'env.auto': "عشوائي", 'season.spring': "الربيع", 'season.summer': "الصيف", 'season.autumn': "الخريف", 'season.winter': "الشتاء", 'tod.morning': "الصباح", 'tod.day': "النهار", 'tod.evening': "المساء", 'tod.night': "الليل", 'weather.clear': "صافٍ", 'weather.cloudy': "غائم", 'weather.rain': "مطر", 'weather.snow': "ثلج",
   'scale.2': "سرعة ×2",
   'scale.4': "سرعة ×4",

@@ -5,6 +5,7 @@ export default {
   'title.tag': 'Tokyo → Hakata 1,069 km　Top speed <b>603</b> km/h',
   'title.from': 'From', 'title.to': 'To', 'title.time': 'Speed',
   'scale.1': 'Real time', 'scale.2': '2× speed', 'scale.4': '4× speed', 'scale.8': '8× speed',
+  'bgm.label': "Music: {name}", 'bgm.auto': "Auto", 'bgm.express': "Full Throttle", 'bgm.wafu': "Mount Fuji Line", 'bgm.night': "Night Express", 'bgm.off': "Off",
   'title.season': "Season", 'title.tod': "Time of day", 'title.weather': "Weather", 'env.auto': "Random", 'season.spring': "Spring", 'season.summer': "Summer", 'season.autumn': "Autumn", 'season.winter': "Winter", 'tod.morning': "Morning", 'tod.day': "Day", 'tod.evening': "Evening", 'tod.night': "Night", 'weather.clear': "Clear", 'weather.cloudy': "Cloudy", 'weather.rain': "Rain", 'weather.snow': "Snow",
   'title.voice': 'Conductor announcements (speech)',
   'title.start': 'DEPART!',
