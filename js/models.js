@@ -538,3 +538,108 @@ export function signTex(text, sub, bg = '#ffffff', fg = '#111111') {
     g.fillText(sub, w / 2, 122);
   });
 }
+
+// ---------------- 建物の外壁 (窓を実寸で描く) ----------------
+// インスタンスごとの大きさから実寸 (m) の座標を出し、階の高さ・窓の幅で窓を描く。
+// 建物が大きくても窓が伸びず、屋上には窓を描かない。遠くでは細かい模様をならして、ちらつきを抑える。
+// aStyle: 0 窓が並ぶビル / 1 横長の窓のオフィス / 2 ベランダのあるマンション / 3 ガラス張りの高層ビル / 4 住宅
+export function facadeMaterial() {
+  const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aStyle;\nvarying vec3 vFac;\nvarying float vStyle;\nvarying float vTop;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vec3 fsc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+#else
+  vec3 fsc = vec3(1.0);
+#endif
+  vec3 flp = position * fsc;
+  if (normal.y > 0.5) vFac = vec3(flp.x, flp.z, 1.0);
+  else if (abs(normal.x) > 0.5) vFac = vec3(flp.z * sign(normal.x) + fsc.z * 0.5, flp.y, 0.0);
+  else vFac = vec3(-flp.x * sign(normal.z) + fsc.x * 0.5, flp.y, 0.0);
+  vStyle = aStyle;
+  vTop = fsc.y;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vFac;
+varying float vStyle;
+varying float vTop;
+float fHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec3 wall = diffuseColor.rgb;
+    float sty = floor(vStyle + 0.5); // 補間の誤差で乱数がずれないよう整数にする
+    int st = int(sty);
+    if (vFac.z > 0.5) {
+      // 屋上: 外壁より暗い防水面
+      diffuseColor.rgb = wall * 0.62 + vec3(0.04);
+    } else {
+      float floorH = st == 4 ? 2.9 : (st == 2 ? 3.0 : 3.6);
+      float bay = st == 4 ? 3.6 : (st == 2 ? 3.6 : (st == 3 ? 1.6 : 3.0));
+      vec2 cell = vec2(vFac.x / bay, vFac.y / floorH);
+      vec2 f = fract(cell);
+      vec2 id = floor(cell);
+      float h = fHash(id + sty * 13.0);
+      float hc = fHash(vec2(7.0, id.y) + sty);
+      vec3 glass = mix(vec3(0.13, 0.17, 0.23), vec3(0.42, 0.52, 0.63), h * 0.7);
+      vec3 col = wall;
+      float win = 0.0;
+      if (st == 0) {
+        win = step(0.18, f.x) * step(f.x, 0.82) * step(0.28, f.y) * step(f.y, 0.82);
+      } else if (st == 1) {
+        win = step(0.3, f.y) * step(f.y, 0.86) * (1.0 - step(0.965, f.x));
+        glass = mix(vec3(0.2, 0.27, 0.34), vec3(0.5, 0.62, 0.72), hc * 0.6 + vFac.y / max(vTop, 1.0) * 0.3);
+      } else if (st == 2) {
+        // ベランダの手すり (明るい帯) と、奥の窓
+        float rail = step(f.y, 0.3);
+        win = step(0.32, f.y) * step(f.y, 0.92) * step(0.08, f.x) * step(f.x, 0.92);
+        col = mix(wall, wall * 1.08 + vec3(0.03), rail);
+        glass = mix(vec3(0.18, 0.2, 0.24), vec3(0.35, 0.4, 0.46), h);
+      } else if (st == 3) {
+        // ガラスのカーテンウォール。上ほど空を映して明るい
+        float t = clamp(vFac.y / max(vTop, 1.0), 0.0, 1.0);
+        col = mix(vec3(0.24, 0.32, 0.42), vec3(0.55, 0.68, 0.82), t) * (0.92 + 0.12 * hc);
+        win = (1.0 - step(0.93, f.x)) * (1.0 - step(0.95, f.y));
+        glass = col;
+        col = wall * 0.9;
+      } else {
+        // 住宅: 窓はまばら
+        win = step(0.22, f.x) * step(f.x, 0.78) * step(0.32, f.y) * step(f.y, 0.8) * step(0.35, h);
+        glass = vec3(0.22, 0.25, 0.28);
+      }
+      // 1 階は店やエントランスで暗め (住宅以外)
+      if (st != 4 && vFac.y < floorH) { glass = vec3(0.18, 0.19, 0.2); col = wall * 0.8; }
+      vec3 pat = mix(col, glass, win);
+      // 屋上の縁 (パラペット)
+      pat *= 1.0 - 0.12 * step(vTop - 0.7, vFac.y);
+      // 遠くでは平均の色にする (模様のちらつき防止)
+      vec2 fw = fwidth(cell);
+      float far = clamp(max(fw.x, fw.y) * 1.6 - 0.35, 0.0, 1.0);
+      vec3 avg = st == 3 ? mix(col, glass, 0.85) : mix(col, glass, st == 4 ? 0.12 : 0.38);
+      diffuseColor.rgb = mix(pat, avg, far);
+    }
+  }`);
+  };
+  m.customProgramCacheKey = () => 'facade-v2';
+  return m;
+}
+
+// 切妻屋根 (幅 1・奥行き 1・高さ 1、底面が y=0、棟は z 方向)
+export function gableRoofGeometry() {
+  const p = [
+    // 左の斜面
+    -0.5, 0, -0.5, 0, 1, -0.5, 0, 1, 0.5, -0.5, 0, -0.5, 0, 1, 0.5, -0.5, 0, 0.5,
+    // 右の斜面
+    0.5, 0, 0.5, 0, 1, 0.5, 0, 1, -0.5, 0.5, 0, 0.5, 0, 1, -0.5, 0.5, 0, -0.5,
+    // 妻 (三角)
+    -0.5, 0, 0.5, 0, 1, 0.5, 0.5, 0, 0.5,
+    0.5, 0, -0.5, 0, 1, -0.5, -0.5, 0, -0.5,
+  ];
+  // 外から見て反時計回りになるよう、各三角形の 2 点目と 3 点目を入れ替える
+  for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) [p[i + 3 + k], p[i + 6 + k]] = [p[i + 6 + k], p[i + 3 + k]];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  return g;
+}

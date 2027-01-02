@@ -6,7 +6,7 @@ import {
 } from './route.js';
 import {
   makePagoda, makeTemple, makeCastle, makeKofun, makeFuji, makeMountain, makeTokyoTower,
-  makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex,
+  makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex, facadeMaterial, gableRoofGeometry,
 } from './models.js';
 
 export const LANE_OFF = 2.15; // 複線の軌道中心間隔 4.3m の半分。下り線(左) = +, 上り線(右) = -
@@ -86,6 +86,13 @@ function placeMatrix(x, y, z, yaw, sx = 1, sy = 1, sz = 1) {
 // 線路の向き (+Z を進行方向に合わせる回転角)
 export function yawOf(s) { return Math.atan2(s.tx, s.tz); }
 
+// 外壁の模様の種類 (aStyle) をインスタンスごとに持たせる版。形は共有せず複製する
+function instancedStyled(geo, material, items, colorFn, styleFn) {
+  if (!items.length) return null;
+  const g = geo.clone();
+  g.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array(items.map((it, i) => styleFn(i, it))), 1));
+  return instanced(g, material, items, colorFn);
+}
 function instanced(geo, material, items, colorFn) {
   if (!items.length) return null;
   const im = new THREE.InstancedMesh(geo, material, items.length);
@@ -134,6 +141,9 @@ function assets() {
   G.treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
   G.houseMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   G.bldMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: buildingTex() });
+  G.facade = facadeMaterial();
+  G.gableGeo = gableRoofGeometry();
+  G.road = new THREE.MeshLambertMaterial({ color: 0x6e6f70 });
   G.fieldGeo = new THREE.BoxGeometry(1, 0.15, 1).translate(0, 0.08, 0);
   G.fieldMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   G.teaGeo = new THREE.CylinderGeometry(0.7, 0.8, 1, 6, 1).rotateX(Math.PI / 2).translate(0, 0.45, 0);
@@ -545,10 +555,7 @@ function buildChunk(index) {
       if (station.km >= a && station.km < b) {
         const big = density(station.km) > 12;
         const bh = big ? 30 + r() * 40 : 14;
-        const bld = new THREE.Mesh(G.boxGeo0, G.bldMat);
-        bld.scale.set(40, bh, big ? 160 : 80);
-        bld.position.set(sc.x - sc.lx * 34 - base.x, 0, sc.z - sc.lz * 34 - base.z);
-        bld.rotation.y = yawOf(sc);
+        const bld = instancedStyled(G.boxGeo0, G.facade, [[sc.x - sc.lx * 34 - base.x, 0, sc.z - sc.lz * 34 - base.z, yawOf(sc), 40, bh, big ? 160 : 80]], () => 0xd6d3cc, () => (big ? 3 : 1));
         grp.add(bld);
       }
     }
@@ -576,29 +583,125 @@ function buildChunk(index) {
     const s = sample(km);
     return [s.x + s.lx * off - base.x, s.z + s.lz * off - base.z, yawOf(s)];
   };
-  const nHouse = Math.min(320, Math.round(8 + dens * 14));
+  // 住宅: 区画 (奥行き 12m × 幅 12m) にそろえて建て、4 列ごと・6 区画ごとに道路を通す
+  const LOT = 12, ROW = 12;
+  const isRoadRow = (row) => row % 4 === 3;
+  const isRoadLot = (lot) => lot % 6 === 0;
+  const used = new Set();
+  const houseRoofs = [], flatTops = [];
+  const nHouse = Math.min(700, Math.round(40 + dens * 45));
   for (let i = 0; i < nHouse; i++) {
-    const km = a + r() * CHUNK_KM;
     const side = r() < 0.5 ? 1 : -1;
-    const off = side * (18 + r() ** 1.6 * (dens > 10 ? 900 : 450));
-    if (tooClose(km, off)) continue;
+    const lot = Math.floor(((a + r() * CHUNK_KM) * 1000) / LOT);
+    const row = Math.max(0, Math.round((r() ** 2 * (dens > 10 ? 750 : 420)) / ROW));
+    if (isRoadRow(row) || isRoadLot(lot)) continue;
+    const key = `${lot}:${side * (row + 1)}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    const km = ((lot + 0.5) * LOT) / 1000, off = side * (20 + row * ROW);
+    if (km < a || km >= b || tooClose(km, off)) continue;
     const [x, z, yaw] = putAt(km, off);
-    const w = 7 + r() * 5, d = 7 + r() * 4, h = 5 + r() * 2.5;
-    houses.push([x, 0, z, yaw + (r() < 0.3 ? Math.PI / 2 : 0), w, h, d]);
-    roofs.push([x, h, z, houses[houses.length - 1][3], w, 2.4 + r(), d]);
+    const w = 7.2 + r() * 2.6, d = 7.8 + r() * 2.4;
+    const h = r() < 0.78 ? 5.6 + r() * 0.9 : 3.1 + r() * 0.5; // 2 階建てが多い
+    houses.push([x, 0, z, yaw, w, h, d]);
+    if (r() < 0.9) {
+      // 切妻屋根。棟の向きは区画に沿わせる (半分は 90 度回す)
+      const turn = r() < 0.5;
+      houseRoofs.push([x, h, z, yaw + (turn ? Math.PI / 2 : 0), (turn ? d : w) * 1.14, 1.6 + r() * 1.1, (turn ? w : d) * 1.12]);
+    } else {
+      flatTops.push([x, h, z, yaw, w * 0.5, 1.2, d * 0.4]); // 陸屋根の家: 屋上の階段室
+    }
   }
+  // 道路 (住宅地の中だけ)
+  const roads = [];
+  if (dens > 5 && !snow) {
+    const maxRow = dens > 10 ? 36 : 24;
+    for (const side of [1, -1]) {
+      for (let row = 3; row < maxRow; row += 4) {
+        const off = side * (20 + row * ROW);
+        for (let seg = 0; seg < 5; seg++) {
+          const km = a + (seg + 0.5) * 0.1;
+          if (tooClose(km, off)) continue;
+          const [x, z, yaw] = putAt(km, off);
+          roads.push([x, 0.03, z, yaw, 5.5, 0.05, 101]);
+        }
+      }
+      for (let lot = Math.ceil((a * 1000) / LOT); lot * LOT < b * 1000; lot++) {
+        if (!isRoadLot(lot)) continue;
+        const km = ((lot + 0.5) * LOT) / 1000;
+        for (let k = 0; k < Math.ceil((maxRow * ROW) / 96); k++) {
+          const off = side * (20 + k * 96 + 48);
+          if (tooClose(km, off)) continue;
+          const [x, z, yaw] = putAt(km, off);
+          roads.push([x, 0.035, z, yaw, 97, 0.05, 5]);
+        }
+      }
+    }
+  }
+  // ビル: 30m の区画にそろえる。高さと場所で種類を変える
+  const bStyles = [], tiers = [], tierStyles = [], roofStuff = [];
   const localDens = dens + (station ? Math.min(10, dens * 0.6) : 0);
   if (localDens > 7) {
     const nB = Math.min(220, Math.round((localDens - 7) * 9));
+    const usedB = new Set();
     for (let i = 0; i < nB; i++) {
-      const km = a + r() * CHUNK_KM;
       const side = r() < 0.5 ? 1 : -1;
-      const off = side * (22 + r() ** 1.3 * 1100);
-      if (tooClose(km, off) || blocksView(km, off)) continue;
-      const [x, z, yaw] = putAt(km, off);
+      const lot = Math.floor(((a + r() * CHUNK_KM) * 1000) / 30);
+      const row = Math.max(0, Math.round((r() ** 1.7 * 1100) / 30));
+      const key = `${lot}:${side * (row + 1)}`;
+      if (usedB.has(key)) continue;
+      usedB.add(key);
+      const km = ((lot + 0.5) * 30) / 1000;
       let h = 10 + r() ** 2.2 * (localDens * 4 + (station && Math.abs(km - station.km) < 0.6 ? 90 : 10));
       if (km > 470 && km < 483) h = Math.min(h, 31); // 京都市の高さ規制
-      blds.push([x, 0, z, yaw, 14 + r() * 26, h, 14 + r() * 26]);
+      h = Math.max(9, Math.round(h / 3.4) * 3.4); // 階の高さにそろえる
+      let style, w, d;
+      if (h > 60) { style = r() < 0.6 ? 3 : 1; w = 22 + r() * 12; d = 22 + r() * 12; }
+      else if (h > 28) { style = r() < 0.5 ? 1 : (r() < 0.5 ? 0 : 2); w = 16 + r() * 14; d = 18 + r() * 14; }
+      else { style = [0, 1, 2, 2][Math.floor(r() * 4)]; w = 12 + r() * 14; d = 14 + r() * 16; }
+      if (style === 2) { w = 11 + r() * 3; d = 26 + r() * 20; } // マンションは細長い板状
+      const turn = r() < 0.3;
+      // 線路側の壁が線路から 30m 以上離れるようにする (窓からの眺めをふさがない)
+      const off = side * Math.max(26 + row * 30, 30 + (turn ? d : w) / 2);
+      if (km < a || km >= b || tooClose(km, off) || blocksView(km, off)) continue;
+      const [x, z, yaw] = putAt(km, off);
+      const by = yaw + (turn ? Math.PI / 2 : 0);
+      blds.push([x, 0, z, by, w, h, d]);
+      bStyles.push(style);
+      // 高いビルは上の階を細くする
+      let top = h;
+      if (h > 45 && r() < 0.45) {
+        const th = Math.round((h * (0.18 + r() * 0.15)) / 3.4) * 3.4 + 3.4;
+        tiers.push([x, h, z, by, w * 0.66, th, d * 0.66]);
+        tierStyles.push(style);
+        top = h + th;
+      }
+      // 屋上の設備 (空調・給水タンク・階段室)
+      const m = Math.min(w, d) * 0.22;
+      for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) {
+        roofStuff.push([x + (r() - 0.5) * m, top, z + (r() - 0.5) * m, by, 2 + r() * 4, 1.2 + r() * 2.2, 2 + r() * 4]);
+      }
+    }
+  }
+  // 市街地: ビルの間を 2〜5 階の低い建物 (商店・事務所・アパート) で埋める
+  if (dens > 14 && !snow) {
+    const usedL = new Set();
+    const nLow = Math.min(300, Math.round(dens * 9));
+    for (let i = 0; i < nLow; i++) {
+      const side = r() < 0.5 ? 1 : -1;
+      const lot = Math.floor(((a + r() * CHUNK_KM) * 1000) / 15);
+      const row = Math.max(0, Math.round((r() ** 1.5 * 520) / 15));
+      const key = `${lot}:${side * (row + 1)}`;
+      if (usedL.has(key)) continue;
+      usedL.add(key);
+      const lw = 9 + r() * 4, ld = 9 + r() * 5;
+      const km = ((lot + 0.5) * 15) / 1000, off = side * Math.max(22 + row * 15, 20 + lw / 2);
+      if (km < a || km >= b || tooClose(km, off) || blocksView(km, off)) continue;
+      const [x, z, yaw] = putAt(km, off);
+      const floors = 2 + Math.floor(r() * 4);
+      const h = floors * (r() < 0.5 ? 3.0 : 3.5);
+      blds.push([x, 0, z, yaw, lw, h, ld]);
+      bStyles.push(r() < 0.5 ? 0 : 2);
     }
   }
   const teaZone = isTea(midKm);
@@ -649,11 +752,16 @@ function buildChunk(index) {
       }
     }
   }
-  const houseColors = [0xf1ece0, 0xe6e1d6, 0xd9d2c3, 0xf6f4ef, 0xc9c1b0, 0xe0d7c6];
-  const roofColors = [0x3b4249, 0x2f3540, 0x5a4a3c, 0x46566a, 0x6b3a2e, 0x55595e];
-  const hi = instanced(G.boxGeo0, G.houseMat, houses, () => houseColors[Math.floor(r() * houseColors.length)]); if (hi) grp.add(hi);
-  const ro = instanced(G.roofGeo, G.houseMat, roofs, () => roofColors[Math.floor(r() * roofColors.length)]); if (ro) grp.add(ro);
-  const bi = instanced(G.boxGeo0, G.bldMat, blds, () => [0xd8dadf, 0xc8c3b8, 0xb5bcc6, 0xe3e1da, 0xa9a59c][Math.floor(r() * 5)]); if (bi) grp.add(bi);
+  const houseColors = [0xf1ece0, 0xe6e1d6, 0xd9d2c3, 0xf6f4ef, 0xc9c1b0, 0xe0d7c6, 0xd3d8da, 0xe8dfc4, 0xbfb8aa];
+  const roofColors = [0x3a3f45, 0x2b2e33, 0x4a5a6e, 0x5a4636, 0x7e4632, 0x55595e, 0x4f5a4d, 0x6a6e73];
+  const bldColors = [0xe4e1da, 0xd8d6d0, 0xc9c4b9, 0xbfc4ca, 0xd9cdb8, 0xa89a88, 0x9da3a8, 0xeeeae2];
+  const hi = instancedStyled(G.boxGeo0, G.facade, houses, () => houseColors[Math.floor(r() * houseColors.length)], () => 4); if (hi) grp.add(hi);
+  const ro = instanced(G.gableGeo, G.houseMat, houseRoofs, () => roofColors[Math.floor(r() * roofColors.length)]); if (ro) grp.add(ro);
+  const ft = instanced(G.boxGeo0, G.houseMat, flatTops, () => 0xd6d2c8); if (ft) grp.add(ft);
+  const bi = instancedStyled(G.boxGeo0, G.facade, blds, () => bldColors[Math.floor(r() * bldColors.length)], (i) => bStyles[i]); if (bi) grp.add(bi);
+  const ti = instancedStyled(G.boxGeo0, G.facade, tiers, () => bldColors[Math.floor(r() * bldColors.length)], (i) => tierStyles[i]); if (ti) grp.add(ti);
+  const rs = instanced(G.boxGeo0, G.houseMat, roofStuff, () => [0x9a9d9f, 0xb8b9b6, 0x7d8185][Math.floor(r() * 3)]); if (rs) grp.add(rs);
+  const rd = instanced(G.boxGeo0, G.road, roads); if (rd) grp.add(rd);
   const fieldCols = snow ? [0xe9eef3] : [0x5f9a3a, 0x6aa443, 0x7cad4a, 0x8fb653, 0xb9b45a, 0xc9b766, 0x7a6a4a, 0x5a8f6a];
   const fi = instanced(G.fieldGeo, G.fieldMat, fields, () => fieldCols[Math.floor(r() * fieldCols.length)]); if (fi) grp.add(fi);
   const te = instanced(G.teaGeo, G.fieldMat, tea, () => 0x2f6a2a); if (te) grp.add(te);
