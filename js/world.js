@@ -6,7 +6,7 @@ import {
 } from './route.js';
 import {
   makePagoda, makeTemple, makeCastle, makeKofun, makeFuji, makeMountain, makeTokyoTower,
-  makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex, facadeMaterial, gableRoofGeometry, hipRoofGeometry,
+  makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex, facadeMaterial, gableRoofGeometry, hipRoofGeometry, FACADE_U,
 } from './models.js';
 import { palette } from './environment.js';
 
@@ -896,6 +896,23 @@ function buildFar(index) {
   return grp;
 }
 
+// 夕方・夜はタワーと城をライトアップする (東京タワーは赤みのあるオレンジ、京都タワーと城は白)
+const LIGHT_TYPES = new Set(['tower', 'tower2', 'castle', 'pagoda', 'mountaincastle']);
+function lightUp(l) {
+  const night = FACADE_U.uNight.value;
+  if (night < 0.3 || !LIGHT_TYPES.has(l.type)) return;
+  const k = night > 0.9 ? 1 : 0.6;
+  l.obj.traverse((o) => {
+    if (!o.isMesh || !o.material || !o.material.color || o.geometry.type === 'ShapeGeometry') return;
+    if (l.type === 'mountaincastle' && o.material.flatShading) return; // 山は照らさない
+    const m = o.material.clone(); // 共有のマテリアルは変えない
+    const c = m.color;
+    if (l.type === 'tower') m.emissive.setRGB(1.0 * k, (c.g > 0.6 ? 0.55 : 0.32) * k, 0.12 * k);
+    else m.emissive.copy(c).multiplyScalar(0.75 * k);
+    o.material = m;
+  });
+  l.obj.userData.lit = true;
+}
 function landmarkObject(l) {
   switch (l.type) {
     case 'fuji': return { obj: makeFuji(), range: [130, 60] };
@@ -1017,6 +1034,7 @@ export class World {
       if (visible && !l.obj && l.fit > 0) {
         const def = landmarkObject(l);
         l.obj = def.obj;
+        lightUp(l);
         if (l.fit < 1) l.obj.scale.setScalar(l.fit);
         const s = sample(l.km);
         l.obj.rotation.y = yawOf(s) + (l.off > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -1052,6 +1070,7 @@ function disposeTree(obj) {
   obj.traverse((o) => {
     if (o.geometry && !isShared(o.geometry)) o.geometry.dispose();
     if (o.isInstancedMesh) o.dispose();
+    if (obj.userData.lit && o.material && o.material.dispose) o.material.dispose();
   });
 }
 function isShared(g) {
