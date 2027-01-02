@@ -7,6 +7,7 @@ export default {
   'title.to': "Varış",
   'title.time': "Hız",
   'scale.1': "Gerçek zaman",
+  'title.season': "Mevsim", 'title.tod': "Gün zamanı", 'title.weather': "Hava", 'env.auto': "Rastgele", 'season.spring': "İlkbahar", 'season.summer': "Yaz", 'season.autumn': "Sonbahar", 'season.winter': "Kış", 'tod.morning': "Sabah", 'tod.day': "Gündüz", 'tod.evening': "Akşam", 'tod.night': "Gece", 'weather.clear': "Açık", 'weather.cloudy': "Bulutlu", 'weather.rain': "Yağmur", 'weather.snow': "Kar",
   'scale.2': "2× hız",
   'scale.4': "4× hız",
   'scale.8': "8× hız",

@@ -7,6 +7,7 @@ export default {
   'title.to': "到達",
   'title.time': "速度",
   'scale.1': "實際時間",
+  'title.season': "季節", 'title.tod': "時段", 'title.weather': "天氣", 'env.auto': "隨機", 'season.spring': "春", 'season.summer': "夏", 'season.autumn': "秋", 'season.winter': "冬", 'tod.morning': "早晨", 'tod.day': "白天", 'tod.evening': "傍晚", 'tod.night': "夜晚", 'weather.clear': "晴", 'weather.cloudy': "陰", 'weather.rain': "雨", 'weather.snow': "雪",
   'scale.2': "2 倍速",
   'scale.4': "4 倍速",
   'scale.8': "8 倍速",

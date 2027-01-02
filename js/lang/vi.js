@@ -7,6 +7,7 @@ export default {
   'title.to': "Đến",
   'title.time': "Tốc độ",
   'scale.1': "Thời gian thực",
+  'title.season': "Mùa", 'title.tod': "Thời điểm", 'title.weather': "Thời tiết", 'env.auto': "Ngẫu nhiên", 'season.spring': "Xuân", 'season.summer': "Hạ", 'season.autumn': "Thu", 'season.winter': "Đông", 'tod.morning': "Sáng", 'tod.day': "Trưa", 'tod.evening': "Chiều tối", 'tod.night': "Đêm", 'weather.clear': "Nắng", 'weather.cloudy': "Nhiều mây", 'weather.rain': "Mưa", 'weather.snow': "Tuyết",
   'scale.2': "Tốc độ ×2",
   'scale.4': "Tốc độ ×4",
   'scale.8': "Tốc độ ×8",

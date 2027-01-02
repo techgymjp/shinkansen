@@ -8,6 +8,7 @@ import {
   makePagoda, makeTemple, makeCastle, makeKofun, makeFuji, makeMountain, makeTokyoTower,
   makeKyotoTower, makeHighrise, makeTorii, buildingTex, signTex, mat, canvasTex, facadeMaterial, gableRoofGeometry,
 } from './models.js';
+import { palette } from './environment.js';
 
 export const LANE_OFF = 2.15; // 複線の軌道中心間隔 4.3m の半分。下り線(左) = +, 上り線(右) = -
 export const RAIL_Y = 0.35; // 路盤上面からレール面までの高さ
@@ -138,6 +139,32 @@ function assets() {
   G.roofGeo = roofG;
   G.treeGeo = new THREE.IcosahedronGeometry(1, 0).translate(0, 1, 0);
   G.coneTreeGeo = new THREE.ConeGeometry(0.55, 2.4, 6).translate(0, 1.2, 0);
+  // 木: 幹と枝葉を分ける。広葉樹は 3 つの塊、針葉樹は 3 段の円すい
+  G.trunkGeo = new THREE.CylinderGeometry(0.07, 0.11, 1, 5).translate(0, 0.5, 0);
+  G.crownGeo = merge([
+    new THREE.IcosahedronGeometry(0.72, 0).translate(0, 1.45, 0),
+    new THREE.IcosahedronGeometry(0.52, 0).translate(0.42, 1.2, 0.18),
+    new THREE.IcosahedronGeometry(0.5, 0).translate(-0.38, 1.25, -0.22),
+  ]);
+  G.coniferGeo = merge([
+    new THREE.ConeGeometry(0.62, 1.2, 7).translate(0, 1.15, 0),
+    new THREE.ConeGeometry(0.46, 1.0, 7).translate(0, 1.75, 0),
+    new THREE.ConeGeometry(0.3, 0.8, 7).translate(0, 2.25, 0),
+  ]);
+  G.trunkMat = new THREE.MeshLambertMaterial({ color: 0x5a4532 });
+  // 田んぼ (稲の列が細く見える) と畑 (畝がはっきり見える) の模様
+  G.paddyMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: canvasTex('paddy', 64, 64, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,0.13)';
+    for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1.5, h);
+  }) });
+  G.farmMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: canvasTex('farm', 64, 64, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 8) {
+      g.fillStyle = 'rgba(70,45,25,0.55)'; g.fillRect(x + 5, 0, 3, h); // 畝の間の溝 (土)
+      g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(x + 1, 0, 2, h);
+    }
+  }) });
   G.treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
   G.houseMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   G.bldMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: buildingTex() });
@@ -247,7 +274,9 @@ function buildChunk(index) {
   const waters = waterBetween(a - 0.1, b + 0.1);
   const midKm = (a + b) / 2;
   const dens = density(midKm);
-  const snow = isSnow(midKm);
+  const pal = palette();
+  const snow = isSnow(midKm) || pal.snow;
+  G.hillMat.color.set(pal.hill);
   const inTunnel = (km) => tunnels.some((t) => km > t.a && km < t.b);
   const nearTunnel = (km, m) => tunnels.some((t) => km > t.a - m && km < t.b + m);
   const station = STATIONS.find((s) => s.km > a - 0.3 && s.km < b + 0.3);
@@ -267,7 +296,7 @@ function buildChunk(index) {
     if (d > 14 && near) return COL.city;
     if (d > 6 && near) return COL.suburb;
     const h = Math.abs(Math.sin(s.km * 37.1 + off * 0.013)) * 4;
-    return COL.field[Math.floor(h) % 4];
+    return pal.ground[Math.floor(h) % 4];
   });
   grp.add(new THREE.Mesh(groundGeo, G.ground));
 
@@ -287,7 +316,7 @@ function buildChunk(index) {
     bank.position.y = 0.08;
     holder.add(bank);
     for (const sgn of [-1, 1]) {
-      const levee = new THREE.Mesh(new THREE.BoxGeometry(9000, 6, 16), mat(snow ? COL.snow : 0x6f9a45));
+      const levee = new THREE.Mesh(new THREE.BoxGeometry(9000, 6, 16), mat(snow ? COL.snow : pal.levee));
       levee.position.set(0, 2.4, sgn * (len / 2 + 8));
       holder.add(levee);
     }
@@ -483,7 +512,7 @@ function buildChunk(index) {
         const sc = 5 + r() * 4;
         trees.push([ps.x + ps.lx * off - base.x, y, ps.z + ps.lz * off - base.z, 0, sc, sc * 1.2, sc]);
       }
-      const ti = instanced(G.treeGeo, G.treeMat, trees, () => (snow ? 0xdfe6ea : 0x2e5527));
+      const ti = instanced(G.treeGeo, G.treeMat, trees, () => pal.trees[Math.floor(r() * pal.trees.length)]);
       if (ti) grp.add(ti);
     }
     // 坑口側の断面をふさぐ (トンネルの口の形に穴をあける)
@@ -562,7 +591,7 @@ function buildChunk(index) {
   }
 
   // --- 沿線の建物・田畑・木 ---
-  const houses = [], roofs = [], blds = [], fields = [], trees = [], tea = [];
+  const houses = [], roofs = [], blds = [], fields = [], trees = [], tea = [], paddies = [], levees = [];
   const lms = PLACED_LANDMARKS.filter((l) => l.foot && Math.abs(l.km - midKm) < 1);
   const tooClose = (km, off) => {
     if (Math.abs(off) < 16) return true;
@@ -718,7 +747,14 @@ function buildChunk(index) {
               tea.push([tx, 0, tz, yaw, 1.0, 1, 34]);
             }
           } else {
-            fields.push([x, 0, z, yaw + (r() - 0.5) * 0.08, 30 + r() * 10, 1, 38 + r() * 6]);
+            const fw = 30 + r() * 10, fd = 38 + r() * 6, fy = yaw + (r() - 0.5) * 0.08;
+            if (r() < 0.7) {
+              // 田んぼ: あぜ道 (外枠) と、一段低い田の面
+              levees.push([x, 0, z, fy, fw, 2.2, fd]);
+              paddies.push([x, 0.06, z, fy, fw - 1.4, 1.5, fd - 1.4]);
+            } else {
+              fields.push([x, 0, z, fy, fw, 1.6, fd]);
+            }
           }
         }
       }
@@ -752,9 +788,10 @@ function buildChunk(index) {
       }
     }
   }
-  const houseColors = [0xf1ece0, 0xe6e1d6, 0xd9d2c3, 0xf6f4ef, 0xc9c1b0, 0xe0d7c6, 0xd3d8da, 0xe8dfc4, 0xbfb8aa];
-  const roofColors = [0x3a3f45, 0x2b2e33, 0x4a5a6e, 0x5a4636, 0x7e4632, 0x55595e, 0x4f5a4d, 0x6a6e73];
-  const bldColors = [0xe4e1da, 0xd8d6d0, 0xc9c4b9, 0xbfc4ca, 0xd9cdb8, 0xa89a88, 0x9da3a8, 0xeeeae2];
+  // 色とりどりの街並み (パステルの外壁、赤・青・緑・オレンジの屋根)
+  const houseColors = [0xf6f1e4, 0xf3d9a4, 0xf2c4b8, 0xc9e2f2, 0xd4ecc9, 0xf7e7a1, 0xe8cfe8, 0xffffff, 0xf0b48a, 0xb9d7e8, 0xe6d3b3, 0xf9dcc4];
+  const roofColors = [0xb8402f, 0x2f5f9e, 0x3b7a4a, 0xd0772f, 0x3a3f45, 0x8a3a52, 0x2c8a8a, 0x6b4a3a, 0xc2562f, 0x41557a];
+  const bldColors = [0xf2ede2, 0xe9b98c, 0xd98f73, 0x9cc3e0, 0xa8d5b5, 0xf1d27a, 0xc8a2c8, 0xe07a6a, 0x7fb0c8, 0xf4f4f0, 0xd6c29a, 0x8fa8d8, 0xf0a860, 0xb6d88a];
   const hi = instancedStyled(G.boxGeo0, G.facade, houses, () => houseColors[Math.floor(r() * houseColors.length)], () => 4); if (hi) grp.add(hi);
   const ro = instanced(G.gableGeo, G.houseMat, houseRoofs, () => roofColors[Math.floor(r() * roofColors.length)]); if (ro) grp.add(ro);
   const ft = instanced(G.boxGeo0, G.houseMat, flatTops, () => 0xd6d2c8); if (ft) grp.add(ft);
@@ -762,10 +799,16 @@ function buildChunk(index) {
   const ti = instancedStyled(G.boxGeo0, G.facade, tiers, () => bldColors[Math.floor(r() * bldColors.length)], (i) => tierStyles[i]); if (ti) grp.add(ti);
   const rs = instanced(G.boxGeo0, G.houseMat, roofStuff, () => [0x9a9d9f, 0xb8b9b6, 0x7d8185][Math.floor(r() * 3)]); if (rs) grp.add(rs);
   const rd = instanced(G.boxGeo0, G.road, roads); if (rd) grp.add(rd);
-  const fieldCols = snow ? [0xe9eef3] : [0x5f9a3a, 0x6aa443, 0x7cad4a, 0x8fb653, 0xb9b45a, 0xc9b766, 0x7a6a4a, 0x5a8f6a];
-  const fi = instanced(G.fieldGeo, G.fieldMat, fields, () => fieldCols[Math.floor(r() * fieldCols.length)]); if (fi) grp.add(fi);
-  const te = instanced(G.teaGeo, G.fieldMat, tea, () => 0x2f6a2a); if (te) grp.add(te);
-  const tr = instanced(r() < 0.5 ? G.treeGeo : G.coneTreeGeo, G.treeMat, trees, () => (snow ? 0xd8e0e4 : [0x2e5a2a, 0x3a6b30, 0x2a4f26, 0x47703a][Math.floor(r() * 4)])); if (tr) grp.add(tr);
+  const fi = instanced(G.fieldGeo, G.farmMat, fields, () => pal.farm[Math.floor(r() * pal.farm.length)]); if (fi) grp.add(fi);
+  const lv = instanced(G.fieldGeo, G.fieldMat, levees, () => pal.levee); if (lv) grp.add(lv);
+  const pd = instanced(G.fieldGeo, G.paddyMat, paddies, () => pal.paddy[Math.floor(r() * pal.paddy.length)]); if (pd) grp.add(pd);
+  const te = instanced(G.teaGeo, G.fieldMat, tea, () => (snow ? 0xdfe6ea : 0x2f6a2a)); if (te) grp.add(te);
+  // 木: 幹と枝葉。針葉樹と広葉樹をまぜる (季節の色は広葉樹だけ。針葉樹は常緑)
+  const broad = [], conif = [];
+  for (const t of trees) (r() < 0.3 ? conif : broad).push(t);
+  const tk = instanced(G.trunkGeo, G.trunkMat, trees); if (tk) grp.add(tk);
+  const bt = instanced(G.crownGeo, G.treeMat, broad, () => pal.trees[Math.floor(r() * pal.trees.length)]); if (bt) grp.add(bt);
+  const ct = instanced(G.coniferGeo, G.treeMat, conif, () => (snow ? [0xdfe6ea, 0x55685a][Math.floor(r() * 2)] : [0x2a4a2c, 0x33553a, 0x2f4f30][Math.floor(r() * 3)])); if (ct) grp.add(ct);
 
   // --- 寺・古墳 (地域の特徴に合わせてランダム配置) ---
   const placeFeature = (obj, minOff, maxOff, footprint) => {
@@ -799,7 +842,7 @@ function buildChunk(index) {
       if (waterSideAt(waters, km, off)) continue;
       const [x, z] = putAt(km, off);
       if (trackClearance(x + base.x, z + base.z, km, ((Math.abs(off) + R * 1.2) / 1000) * 2 + 2) < MOUNTAIN_MARGIN(R)) continue;
-      const m = makeMountain(H, R, index * 31 + i, snow ? 0xdde4ea : 0x45663d);
+      const m = makeMountain(H, R, index * 31 + i, snow ? 0xdde4ea : pal.hill);
       m.position.set(x, -2, z);
       grp.add(m);
     }
@@ -830,7 +873,7 @@ function buildFar(index) {
     const R = H * (3 + r() * 2);
     const wx = s.x + s.lx * side * dist, wz = s.z + s.lz * side * dist;
     if (trackClearance(wx, wz, km, ((dist + R * 1.2) / 1000) * 2 + 2) < MOUNTAIN_MARGIN(R)) continue;
-    const m = makeMountain(H, R, index * 7 + i, 0x5b7360);
+    const m = makeMountain(H, R, index * 7 + i, palette().far);
     m.position.set(s.x + s.lx * side * dist - base.x, -5, s.z + s.lz * side * dist - base.z);
     grp.add(m);
   }

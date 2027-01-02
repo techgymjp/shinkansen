@@ -7,6 +7,7 @@ export default {
   'title.to': "Llegada",
   'title.time': "Velocidad",
   'scale.1': "Tiempo real",
+  'title.season': "Estación", 'title.tod': "Hora", 'title.weather': "Clima", 'env.auto': "Aleatorio", 'season.spring': "Primavera", 'season.summer': "Verano", 'season.autumn': "Otoño", 'season.winter': "Invierno", 'tod.morning': "Mañana", 'tod.day': "Día", 'tod.evening': "Atardecer", 'tod.night': "Noche", 'weather.clear': "Despejado", 'weather.cloudy': "Nublado", 'weather.rain': "Lluvia", 'weather.snow': "Nieve",
   'scale.2': "Velocidad ×2",
   'scale.4': "Velocidad ×4",
   'scale.8': "Velocidad ×8",

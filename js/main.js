@@ -9,7 +9,8 @@ import { World, LANE_OFF, RAIL_Y } from './world.js';
 import { Traffic, CROSS_WINDOW, TRAIN_KM } from './trains.js';
 import { Sound } from './audio.js';
 import { Explosion } from './effects.js';
-import { canvasTex } from './models.js';
+import { canvasTex, FACADE_U } from './models.js';
+import { choice, ENV, saveChoice, resolveEnv, skyParams, palette } from './environment.js';
 import { isNative, onBackButton, exitApp, shareNative, canShareNative } from './native.js';
 import { Ads } from './ads.js';
 import { t, apply as applyLang, setLang, onLangChange, nameOf, stationName, altName, getLang, LANGS } from './i18n.js';
@@ -47,6 +48,20 @@ const skyGeo = new THREE.SphereGeometry(80000, 32, 16);
   }
   skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
 }
+// 時間帯と天気で空の色を塗り直す
+function paintSky(topHex, horHex, gray) {
+  const p = skyGeo.attributes.position, col = skyGeo.attributes.color;
+  const top = new THREE.Color(topHex), hor = new THREE.Color(horHex), c = new THREE.Color();
+  const g = new THREE.Color(0x9aa3ab).multiplyScalar(0.35 + 0.65 * top.getHSL({}).l * 1.6);
+  top.lerp(g, gray); hor.lerp(g.clone().multiplyScalar(1.15), gray);
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i) / 80000;
+    c.copy(hor).lerp(top, Math.min(1, Math.max(0, y * 2.2)));
+    col.setXYZ(i, c.r, c.g, c.b);
+  }
+  col.needsUpdate = true;
+  return hor;
+}
 const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
 sky.renderOrder = -10;
 scene.add(sky);
@@ -61,7 +76,7 @@ const cloudTex = canvasTex('cloud', 256, 128, (g, w, h) => {
   }
 });
 const clouds = new THREE.Group();
-for (let i = 0; i < 26; i++) {
+for (let i = 0; i < 60; i++) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, fog: false, depthWrite: false, transparent: true, opacity: 0.85 }));
   const a = Math.random() * Math.PI * 2, r = 25000 + Math.random() * 30000;
   s.position.set(Math.cos(a) * r, 2500 + Math.random() * 4000, Math.sin(a) * r);
@@ -70,6 +85,91 @@ for (let i = 0; i < 26; i++) {
   clouds.add(s);
 }
 scene.add(clouds);
+// 夜の星
+const stars = (() => {
+  const v = [];
+  for (let i = 0; i < 900; i++) {
+    const a = Math.random() * Math.PI * 2, e = Math.asin(0.08 + Math.random() * 0.92);
+    v.push(Math.cos(a) * Math.cos(e) * 70000, Math.sin(e) * 70000, Math.sin(a) * Math.cos(e) * 70000);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, depthWrite: false }));
+  m.renderOrder = -9;
+  m.visible = false;
+  return m;
+})();
+scene.add(stars);
+// 雨と雪: カメラのまわりの箱の中で降らせ続ける
+const PRECIP_N = 1800, PRECIP_R = 120, PRECIP_H = 70;
+const precipPos = new Float32Array(PRECIP_N * 6);
+for (let i = 0; i < PRECIP_N; i++) {
+  const x = (Math.random() - 0.5) * 2 * PRECIP_R, y = Math.random() * PRECIP_H, z = (Math.random() - 0.5) * 2 * PRECIP_R;
+  precipPos.set([x, y, z, x, y, z], i * 6);
+}
+const precipGeo = new THREE.BufferGeometry();
+precipGeo.setAttribute('position', new THREE.BufferAttribute(precipPos, 3));
+const rain = new THREE.LineSegments(precipGeo, new THREE.LineBasicMaterial({ color: 0xc8d4e0, transparent: true, opacity: 0.45, fog: false }));
+const snowFall = new THREE.Points(precipGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, transparent: true, opacity: 0.9, fog: false }));
+rain.frustumCulled = snowFall.frustumCulled = false;
+rain.visible = snowFall.visible = false;
+scene.add(rain, snowFall);
+const precipOrigin = new THREE.Vector3();
+function updatePrecip(dt, tunnel) {
+  const on = ENV.weather === 'rain' || ENV.weather === 'snow';
+  rain.visible = on && ENV.weather === 'rain' && tunnel < 0.5;
+  snowFall.visible = on && ENV.weather === 'snow' && tunnel < 0.5;
+  if (!rain.visible && !snowFall.visible) return;
+  const isRain = rain.visible;
+  // カメラの移動ぶんだけ粒をずらし、箱の外に出た粒は反対側へ戻す
+  const dx = camera.position.x - precipOrigin.x, dz = camera.position.z - precipOrigin.z;
+  precipOrigin.copy(camera.position);
+  const fall = (isRain ? 28 : 2.2) * dt;
+  // 列車が走る向きの速さで雨筋を斜めにする
+  const vx = -dx / Math.max(dt, 1e-3), vz = -dz / Math.max(dt, 1e-3);
+  const len = isRain ? 0.05 : 0;
+  for (let i = 0; i < PRECIP_N; i++) {
+    const k = i * 6;
+    let x = precipPos[k] - dx, y = precipPos[k + 1] - fall, z = precipPos[k + 2] - dz;
+    if (!isRain) { x += Math.sin(y * 0.3 + i) * 0.02; }
+    if (y < -20) y += PRECIP_H;
+    if (x > PRECIP_R) x -= 2 * PRECIP_R; else if (x < -PRECIP_R) x += 2 * PRECIP_R;
+    if (z > PRECIP_R) z -= 2 * PRECIP_R; else if (z < -PRECIP_R) z += 2 * PRECIP_R;
+    precipPos[k] = x; precipPos[k + 1] = y; precipPos[k + 2] = z;
+    precipPos[k + 3] = x - vx * len; precipPos[k + 4] = y + (isRain ? 1.4 : 0); precipPos[k + 5] = z - vz * len;
+  }
+  precipGeo.attributes.position.needsUpdate = true;
+  rain.position.set(camera.position.x, camera.position.y - 20, camera.position.z);
+  snowFall.position.copy(rain.position);
+}
+// 景色の設定を空・光・霧・雲に反映する (出発のたび)
+const envLight = { fog: 0.00011, hemi: 1.6, sun: 2.2, sunDir: new THREE.Vector3(3000, 6000, 4000) };
+function applyEnv() {
+  resolveEnv();
+  const sp = skyParams();
+  const hor = paintSky(sp.top, sp.hor, sp.gray);
+  SKY.copy(hor);
+  hemi.color.set(sp.hemiSky).lerp(new THREE.Color(0xc0c6cc), sp.gray * 0.6);
+  hemi.groundColor.set(ENV.weather === 'snow' ? 0xa0a8b0 : 0x5b6b45);
+  envLight.hemi = sp.hemiI * (0.75 + 0.25 * sp.dim) * (ENV.weather === 'snow' ? 1.1 : 1);
+  envLight.sun = sp.sunI * sp.dim * (sp.gray > 0.5 ? 0.45 : 1);
+  sun.color.set(sp.sun);
+  envLight.sunDir.set(sp.sunDir[0], sp.sunDir[1], sp.sunDir[2]).normalize().multiplyScalar(8000);
+  envLight.fog = 0.00011 * sp.fog * (ENV.time === 'night' ? 1.3 : 1);
+  const cc = new THREE.Color(0xffffff);
+  if (ENV.time === 'evening') cc.set(0xffc49a);
+  if (ENV.time === 'night') cc.set(0x2a3048);
+  if (sp.gray > 0.5) cc.lerp(new THREE.Color(ENV.time === 'night' ? 0x1c2030 : 0xa8adb2), 0.6);
+  clouds.children.forEach((c, i) => {
+    c.visible = i < sp.cloudN;
+    c.material.opacity = sp.cloud;
+    c.material.color.copy(cc);
+  });
+  envLight.stars = ENV.time === 'night' && ENV.weather === 'clear';
+  FACADE_U.uNight.value = sp.night;
+  farGround.material.color.set(palette().ground[1]);
+  precipOrigin.copy(camera.position);
+}
 // 遠方の地面 (チャンクの外側)
 const farGround = new THREE.Mesh(new THREE.CircleGeometry(85000, 48), new THREE.MeshLambertMaterial({ color: 0x6d8a55 }));
 farGround.rotation.x = -Math.PI / 2;
@@ -231,6 +331,13 @@ document.querySelectorAll('#title .form select').forEach((sel) => {
 $('btn-lang').addEventListener('click', () => {
   openPicker(t('title.lang'), LANGS.map(([code, label]) => ({ label, on: code === getLang(), pick: () => setLang(code) })), $('btn-lang'));
 });
+// 景色 (季節・時間帯・天気) の選択。端末に保存する
+for (const [id, k] of [['sel-season', 'season'], ['sel-tod', 'time'], ['sel-weather', 'weather']]) {
+  const sel = $(id);
+  sel.value = choice[k];
+  if (sel.selectedIndex < 0) sel.value = 'auto';
+  sel.addEventListener('change', () => { choice[k] = sel.value; saveChoice(); });
+}
 function syncPickers() {
   for (const [sel, btn] of pickers) {
     const o = sel.options[sel.selectedIndex];
@@ -323,6 +430,7 @@ function startGame(resume) {
   announced = new Set();
   for (const e of explosions) e.dispose();
   explosions = [];
+  applyEnv();
   world.clear();
   const s = sample(P.km);
   world.setOrigin(s.x, s.z);
@@ -976,15 +1084,18 @@ function updateEnvironment(dt) {
   wasInTunnel = !!t;
   scene.background.copy(SKY).lerp(DARK, tunnelFactor);
   scene.fog.color.copy(SKY).lerp(DARK, tunnelFactor);
-  scene.fog.density = 0.00011 + tunnelFactor * 0.006;
-  hemi.intensity = 1.6 - tunnelFactor * 1.2;
-  sun.intensity = 2.2 * (1 - tunnelFactor);
+  scene.fog.density = envLight.fog + tunnelFactor * 0.006;
+  hemi.intensity = envLight.hemi * (1 - tunnelFactor * 0.75);
+  sun.intensity = envLight.sun * (1 - tunnelFactor);
   sky.visible = clouds.visible = tunnelFactor < 0.6;
+  stars.visible = envLight.stars && tunnelFactor < 0.6;
+  stars.position.copy(camera.position);
+  updatePrecip(dt, tunnelFactor);
   sky.position.copy(camera.position);
   farGround.position.set(camera.position.x, -1.2, camera.position.z);
   farGround.visible = tunnelFactor < 0.6;
   clouds.position.set(camera.position.x, 0, camera.position.z);
-  sun.position.set(camera.position.x + 3000, 6000, camera.position.z + 4000);
+  sun.position.copy(camera.position).add(envLight.sunDir);
   sun.target.position.copy(camera.position);
   $('speedlines').style.opacity = view === 'front' && state === 'run' ? Math.max(0, (P.v - 380) / 223) * 0.9 : 0;
   // 大爆発のときはカメラが車外に出るので、運転台・客室の窓枠を外す

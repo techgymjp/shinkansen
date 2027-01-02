@@ -7,6 +7,7 @@ export default {
   'title.to': "Nach",
   'title.time': "Tempo",
   'scale.1': "Echtzeit",
+  'title.season': "Jahreszeit", 'title.tod': "Tageszeit", 'title.weather': "Wetter", 'env.auto': "Zufällig", 'season.spring': "Frühling", 'season.summer': "Sommer", 'season.autumn': "Herbst", 'season.winter': "Winter", 'tod.morning': "Morgen", 'tod.day': "Tag", 'tod.evening': "Abend", 'tod.night': "Nacht", 'weather.clear': "Klar", 'weather.cloudy': "Bewölkt", 'weather.rain': "Regen", 'weather.snow': "Schnee",
   'scale.2': "2-fach",
   'scale.4': "4-fach",
   'scale.8': "8-fach",

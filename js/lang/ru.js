@@ -7,6 +7,7 @@ export default {
   'title.to': "Куда",
   'title.time': "Скорость",
   'scale.1': "Реальное время",
+  'title.season': "Сезон", 'title.tod': "Время суток", 'title.weather': "Погода", 'env.auto': "Случайно", 'season.spring': "Весна", 'season.summer': "Лето", 'season.autumn': "Осень", 'season.winter': "Зима", 'tod.morning': "Утро", 'tod.day': "День", 'tod.evening': "Вечер", 'tod.night': "Ночь", 'weather.clear': "Ясно", 'weather.cloudy': "Облачно", 'weather.rain': "Дождь", 'weather.snow': "Снег",
   'scale.2': "Скорость ×2",
   'scale.4': "Скорость ×4",
   'scale.8': "Скорость ×8",

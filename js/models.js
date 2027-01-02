@@ -543,9 +543,12 @@ export function signTex(text, sub, bg = '#ffffff', fg = '#111111') {
 // インスタンスごとの大きさから実寸 (m) の座標を出し、階の高さ・窓の幅で窓を描く。
 // 建物が大きくても窓が伸びず、屋上には窓を描かない。遠くでは細かい模様をならして、ちらつきを抑える。
 // aStyle: 0 窓が並ぶビル / 1 横長の窓のオフィス / 2 ベランダのあるマンション / 3 ガラス張りの高層ビル / 4 住宅
+// 夜の窓明かり (0〜1)。外壁の全マテリアルで共有する
+export const FACADE_U = { uNight: { value: 0 } };
 export function facadeMaterial() {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = FACADE_U.uNight;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aStyle;\nvarying vec3 vFac;\nvarying float vStyle;\nvarying float vTop;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -565,8 +568,10 @@ export function facadeMaterial() {
 varying vec3 vFac;
 varying float vStyle;
 varying float vTop;
+uniform float uNight;
 float fHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+  vec3 fLit = vec3(0.0);
   {
     vec3 wall = diffuseColor.rgb;
     float sty = floor(vStyle + 0.5); // 補間の誤差で乱数がずれないよう整数にする
@@ -618,10 +623,18 @@ float fHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
       float far = clamp(max(fw.x, fw.y) * 1.6 - 0.35, 0.0, 1.0);
       vec3 avg = st == 3 ? mix(col, glass, 0.85) : mix(col, glass, st == 4 ? 0.12 : 0.38);
       diffuseColor.rgb = mix(pat, avg, far);
+      // 夜: 一部の窓に明かりをともす
+      if (uNight > 0.0) {
+        float on = step(0.45, fHash(id * 1.7 + sty)) * win;
+        vec3 lamp = mix(vec3(1.0, 0.82, 0.5), vec3(0.85, 0.92, 1.0), step(0.7, h));
+        fLit = lamp * mix(on, (st == 4 ? 0.1 : 0.3), far) * uNight * 0.9;
+      }
     }
-  }`);
+  }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  totalEmissiveRadiance += fLit;`);
   };
-  m.customProgramCacheKey = () => 'facade-v2';
+  m.customProgramCacheKey = () => 'facade-v3';
   return m;
 }
 
